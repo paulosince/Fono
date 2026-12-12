@@ -695,3 +695,10 @@ button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   .header-wordmark { font-size: 1.4rem; }
   .controls { gap: 5px; }
 }
+
+/* Brand icon: reuse the installed app artwork. */
+.brand-icon { display: block; object-fit: contain; flex: none; }
+.header-wordmark { align-items: center; }
+.header-wordmark .brand-icon { width: 1.25em; height: 1.25em; margin-right: .25em; border-radius: 22%; }
+.brand-splash .brand-icon { width: clamp(100px, 28vw, 180px); height: auto; aspect-ratio: 1; margin: 0 auto 18px; border-radius: 22%; animation: brand-reveal .75s cubic-bezier(.2,.8,.2,1) both; }
+@media (max-width: 380px) { .header-wordmark .brand-icon { width: 1.05em; height: 1.05em; margin-right: .18em; } }
