@@ -697,7 +697,21 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (registration) {
-        function checkUpdate() { if (navigator.onLine) registration.update().catch(function () {}); }
+        var currentController = navigator.serviceWorker.controller;
+        var pendingReload = false;
+        function reloadIfSafe() {
+          if (pendingReload && !document.hidden && !state.story && !document.querySelector('dialog[open]')) {
+            pendingReload = false;
+            location.reload();
+          }
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (currentController && currentController !== navigator.serviceWorker.controller) pendingReload = true;
+          currentController = navigator.serviceWorker.controller;
+          reloadIfSafe();
+        });
+        setInterval(reloadIfSafe, 1500);
+        function checkUpdate() { if (navigator.onLine) registration.update().catch(function () {}); reloadIfSafe(); }
         checkUpdate();
         window.addEventListener('pageshow', checkUpdate);
         window.addEventListener('online', checkUpdate);
