@@ -118,6 +118,9 @@
     el.pagination.setAttribute('aria-label', ({ en: 'Story navigation', pt: 'Navegação entre histórias', it: 'Navigazione tra le storie' })[state.lang] || 'Story navigation');
     document.title = 'FonoMundi — ' + t('chooseStory');
 
+    var active = data.languages.find(function (lang) { return lang.code === state.lang; });
+    var trigger = el.langs.querySelector('.lang-trigger');
+    if (trigger && active) { trigger.querySelector('.flag-front').src = active.flag; trigger.setAttribute('aria-label', active.label + ' — ' + el.langs.getAttribute('aria-label')); }
     var buttons = el.langs.querySelectorAll('.lang');
     for (var j = 0; j < buttons.length; j++) {
       buttons[j].setAttribute('aria-pressed', String(buttons[j].dataset.lang === state.lang));
@@ -125,6 +128,22 @@
   }
 
   function renderLangButtons() {
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'lang-trigger';
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'language-options');
+    trigger.innerHTML = '<span class="flag-stack" aria-hidden="true"><img class="flag-rear" src="assets/flags/it.svg" alt=""><img class="flag-middle" src="assets/flags/gb.svg" alt=""><img class="flag-front" alt=""></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var menu = document.createElement('div');
+    menu.id = 'language-options';
+    menu.className = 'language-options';
+    menu.hidden = true;
+    function toggle(open) { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); }
+    trigger.addEventListener('click', function () { toggle(menu.hidden); });
+    document.addEventListener('click', function (e) { if (!el.langs.contains(e.target)) toggle(false); });
+    el.langs.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { toggle(false); trigger.focus(); e.stopPropagation(); } });
+    el.langs.appendChild(trigger);
+    el.langs.appendChild(menu);
     data.languages.forEach(function (lang) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -136,8 +155,8 @@
       img.src = lang.flag;
       img.alt = '';
       btn.appendChild(img);
-      btn.addEventListener('click', function () { setLang(lang.code); });
-      el.langs.appendChild(btn);
+      btn.addEventListener('click', function () { setLang(lang.code); toggle(false); trigger.focus(); });
+      menu.appendChild(btn);
     });
   }
 
