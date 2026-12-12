@@ -1,10 +1,10 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v23';
+var CACHE_VERSION = 'fono-v24';
 
 var APP_SHELL = [
   './',
   'index.html',
-  'css/styles-v12.css?v=21',
+  'css/styles-v12.css?v=24',
   'js/app-v12.js?v=21',
   'js/account-v1.js?v=23',
   'data/stories.json?v=7',
