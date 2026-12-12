@@ -696,7 +696,13 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function (err) { console.error(err); });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (registration) {
+        function checkUpdate() { if (navigator.onLine) registration.update().catch(function () {}); }
+        checkUpdate();
+        window.addEventListener('pageshow', checkUpdate);
+        window.addEventListener('online', checkUpdate);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+      }).catch(function (err) { console.error(err); });
     });
   }
 })();
