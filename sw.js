@@ -1,11 +1,11 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v15';
+var CACHE_VERSION = 'fono-v16';
 
 var APP_SHELL = [
   './',
   'index.html',
-  'css/styles-v12.css?v=15',
-  'js/app-v12.js?v=15',
+  'css/styles-v12.css?v=16',
+  'js/app-v12.js?v=16',
   'data/stories.json?v=7',
   'manifest.webmanifest?v=13',
   'assets/flags/gb.svg',
@@ -32,7 +32,7 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE_VERSION; })
+      return Promise.all(keys.filter(function (k) { return k.indexOf('fono-') === 0 && k !== CACHE_VERSION; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -46,12 +46,12 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith(
     caches.open(CACHE_VERSION).then(function (cache) {
-      if (req.mode === 'navigate') {
-        return fetch(req, { cache: 'no-cache' }).then(function (res) {
+      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/app-v12\.js)$/.test(new URL(req.url).pathname)) {
+        return fetch(req, { cache: 'reload' }).then(function (res) {
           if (res && res.ok) cache.put(req, res.clone());
           return res;
         }).catch(function () {
-          return cache.match(req).then(function (cached) { return cached || cache.match('index.html'); });
+          return cache.match(req).then(function (cached) { return cached || (req.mode === 'navigate' ? cache.match('index.html') : Response.error()); });
         });
       }
       return cache.match(req).then(function (cached) {
