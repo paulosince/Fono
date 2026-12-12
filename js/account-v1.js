@@ -1,0 +1,16 @@
+(function(){
+'use strict';
+var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
+var button=document.getElementById('account-button'), dialog=document.getElementById('account-dialog'), status=document.getElementById('account-status'), form=document.getElementById('account-email'), google=document.getElementById('account-google'), logout=document.getElementById('account-logout'), user=null;
+var labels={pt:['Entrar','Sua conta','Continuar com Google','Enviar link de acesso','Sair','Confira seu e-mail.','Não foi possível conectar. Tente novamente.'],en:['Sign in','Your account','Continue with Google','Send sign-in link','Sign out','Check your email.','Unable to connect. Try again.'],it:['Accedi','Il tuo account','Continua con Google','Invia link di accesso','Esci','Controlla la tua email.','Connessione non riuscita. Riprova.']};
+function words(){return labels[document.documentElement.lang]||labels.en;}
+function render(){var l=words();button.setAttribute('aria-label',l[0]);button.title=l[0];document.getElementById('account-title').textContent=l[1];google.textContent=l[2];form.querySelector('button').textContent=l[3];logout.textContent=l[4];google.hidden=form.hidden=!!user;logout.hidden=!user;button.querySelector('span').textContent=user?(user.name||user.email||'?').slice(0,1).toUpperCase():'';button.classList.toggle('signed-in',!!user);if(user)status.textContent=user.email||user.name||'';}
+async function request(path,body){var options={credentials:'include',cache:'no-store'};if(body!==undefined){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body);}var res=await fetch(base+path,options);if(!res.ok)throw Error('Auth '+res.status);return res.json();}
+async function session(){try{var data=await request('/get-session');user=data&&data.user||null;render();}catch(e){console.warn('Session unavailable',e);}}
+button.addEventListener('click',function(){status.textContent='';render();dialog.showModal();session();});
+document.getElementById('account-close').addEventListener('click',function(){dialog.close();});
+google.addEventListener('click',async function(){google.disabled=true;try{var data=await request('/sign-in/social',{provider:'google',callbackURL:location.origin+'/'});if(!data.url)throw Error('Missing redirect');var url=new URL(data.url);if(url.protocol!=='https:')throw Error('Invalid redirect');location.assign(url.href);}catch(e){status.textContent=words()[6];}finally{google.disabled=false;}});
+form.addEventListener('submit',async function(e){e.preventDefault();var submit=form.querySelector('button');submit.disabled=true;try{await request('/sign-in/magic-link',{email:form.elements.email.value,callbackURL:location.origin+'/'});status.textContent=words()[5];}catch(e){status.textContent=words()[6];}finally{submit.disabled=false;}});
+logout.addEventListener('click',async function(){try{await request('/sign-out',{});user=null;status.textContent='';render();dialog.close();}catch(e){status.textContent=words()[6];}});
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});render();session();window.addEventListener('pageshow',session);
+})();
