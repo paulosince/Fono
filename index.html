@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FonoMundi">
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles-v11.css">
+  <link rel="stylesheet" href="css/styles-v12.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -44,9 +44,6 @@
     })();
   </script>
   <header class="topbar">
-    <button type="button" class="back" id="back" hidden>
-      <span aria-hidden="true">‹</span> <span class="back-label" data-ui="back"></span>
-    </button>
     <div class="wordmark header-wordmark" role="img" aria-label="FonoMundi"><span>fono</span><span class="wordmark-accent">mundi</span></div>
     <div class="controls">
       <div class="langs" id="langs" role="group" aria-label="Language"></div>
@@ -63,9 +60,14 @@
     </section>
 
     <section id="story-view" class="view story-view" hidden>
+      <div class="story-nav">
+        <button type="button" class="story-back" id="back">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <h1 id="story-title"></h1>
+      </div>
       <figure class="story-hero">
         <img id="story-image" alt="">
-        <div class="story-hero-caption"><h1 id="story-title"></h1></div>
       </figure>
       <article class="story-sheet">
         <div class="story-reading">
@@ -82,6 +84,6 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/app-v11.js"></script>
+  <script src="js/app-v12.js"></script>
 </body>
 </html>
