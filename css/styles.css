@@ -15,9 +15,10 @@
 :root {
   /* Clinic palette. Contrast checked against WCAG 2 (ratios in comments).
      Brand gold and orange are never used for small text: use the -text tones. */
-  --green: #006039;         /* brand, darkest green: titles, main buttons (7.4:1 on cream) */
-  --green-light: #1A7F4F;   /* "well done" state (white text on it: 5.0:1) */
-  --green-soft: #E3F1E9;    /* selected / correct background (green on it: 6.6:1) */
+  --brand-green: #149E49;   /* wordmark, card frames and accent surfaces */
+  --green: #087536;         /* darker shade of brand green for readable text */
+  --green-light: #087A39;   /* correct state, high contrast with white */
+  --green-soft: #E5F5EB;    /* selected / correct background */
   --gold: #BA8F2E;          /* brand: borders and highlights only */
   --gold-text: #80611A;     /* gold for small text (5.6:1 on cream) */
   --gold-soft: #F6EDD6;     /* tips for parents */
@@ -30,10 +31,10 @@
   --text: #1E2A24;          /* main text (14.4:1 on cream) */
   --muted: #55605A;         /* secondary text (6.3:1 on cream) */
   --border: #EADFC6;        /* separates white cards from the cream page */
-  --primary: var(--green);
+  --primary: var(--brand-green);
 
   /* Card (softened version of the physical card) */
-  --frame: var(--green);
+  --frame: var(--brand-green);
   --panel: var(--surface);
   --inner-line: var(--gold);
   --pill: var(--green);
@@ -70,6 +71,78 @@ button { font: inherit; color: inherit; }
 
 [hidden] { display: none !important; }
 
+/* ---------- FonoMundi identity ---------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: #101010;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordmark-accent { color: var(--brand-green); }
+
+.header-wordmark {
+  flex: none;
+  font-size: clamp(1.55rem, 3.5vw, 2rem);
+}
+
+.brand-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #F9F9F9;
+  pointer-events: none;
+  animation: brand-splash-out 0.45s ease-in 1.55s forwards;
+}
+
+.brand-splash-content {
+  width: 100%;
+  max-width: 920px;
+  text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #101010;
+}
+
+.brand-splash .wordmark {
+  font-size: clamp(3rem, 9vw, 6rem);
+  animation: brand-reveal 0.75s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.brand-tagline {
+  margin: 0.95em 0 0;
+  font-size: clamp(1.15rem, 4vw, 2.4rem);
+  line-height: 1.3;
+  animation: brand-reveal 0.65s ease-out 0.25s both;
+}
+
+.brand-domain {
+  margin: 0.65em 0 0;
+  color: #606060;
+  font-size: clamp(1rem, 3vw, 1.7rem);
+  animation: brand-reveal 0.65s ease-out 0.42s both;
+}
+
+@keyframes brand-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes brand-splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-splash, .brand-splash * { animation: none !important; }
+}
+
 /* ---------- Top bar ---------- */
 
 .topbar {
@@ -79,6 +152,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   min-height: var(--topbar-h);
   padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
@@ -523,11 +597,22 @@ button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   body { font-size: 1rem; }
   .switch-label, .back-label { display: none; }
   .back { padding: 0 12px; }
-  .lang { width: 44px; }
+  .topbar { gap: 8px; }
+  .header-wordmark { font-size: 1.55rem; }
+  .controls { gap: 8px; }
+  .langs { gap: 2px; }
+  .lang { width: 40px; }
+  .lang img { width: 32px; height: auto; aspect-ratio: 3 / 2; }
   .deck-nav { width: 40px; height: 40px; font-size: 1.6rem; }
   .card { padding: 8px; border-radius: 18px; }
   .card-inner { border-radius: 12px; }
   .card-front .card-inner { padding: 16px 12px 36px; }
   .option { padding: 10px 4px 12px; }
   .option-letter { width: 32px; height: 32px; }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
+  .header-wordmark { font-size: 1.4rem; }
+  .controls { gap: 5px; }
 }

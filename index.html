@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Fono — Stories</title>
+  <title>FonoMundi — Stories</title>
   <meta name="description" content="Stories and main idea: activity for speech therapy sessions.">
   <meta name="theme-color" content="#FDFBF5">
   <link rel="manifest" href="manifest.webmanifest">
@@ -12,15 +12,42 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Fono">
+  <meta name="apple-mobile-web-app-title" content="FonoMundi">
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
+    <div class="brand-splash-content">
+      <div class="wordmark"><span>fono</span><span class="wordmark-accent">mundi</span></div>
+      <p class="brand-tagline" lang="pt-BR">Fonoaudiologia brasileira para o mundo.</p>
+      <p class="brand-domain">fonomundi.com</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Local calendar day, not a rolling 24-hour window. If storage is blocked,
+      // skip this decorative intro rather than showing it on every visit.
+      var splash = document.getElementById("brand-splash");
+      var now = new Date();
+      var day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+      var key = "fonomundi.splash.lastDay";
+      try {
+        if (localStorage.getItem(key) === day) return;
+        localStorage.setItem(key, day);
+      } catch (_) { return; }
+      splash.hidden = false;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function dismiss() { splash.hidden = true; document.removeEventListener("focusin", dismiss); }
+      document.addEventListener("focusin", dismiss);
+      window.setTimeout(dismiss, reduce ? 700 : 2050);
+    })();
+  </script>
   <header class="topbar">
     <button type="button" class="back" id="back" hidden>
       <span aria-hidden="true">‹</span> <span class="back-label" data-ui="back"></span>
     </button>
+    <div class="wordmark header-wordmark" role="img" aria-label="FonoMundi"><span>fono</span><span class="wordmark-accent">mundi</span></div>
     <div class="controls">
       <div class="langs" id="langs" role="group" aria-label="Language"></div>
       <label class="switch">

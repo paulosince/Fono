@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CONFETTI_COLORS = ['#006039', '#1A7F4F', '#BA8F2E', '#D4643E', '#F6EDD6'];
+  var CONFETTI_COLORS = ['#149E49', '#087A39', '#BA8F2E', '#D4643E', '#F6EDD6'];
 
   // Simple stroke icons, so feedback never relies on color alone.
   var ICONS = {
@@ -115,7 +115,7 @@
     el.back.setAttribute('aria-label', t('back'));
     el.prev.setAttribute('aria-label', t('previous'));
     el.next.setAttribute('aria-label', t('next'));
-    document.title = 'Fono — ' + t('chooseStory');
+    document.title = 'FonoMundi — ' + t('chooseStory');
 
     var buttons = el.langs.querySelectorAll('.lang');
     for (var j = 0; j < buttons.length; j++) {
