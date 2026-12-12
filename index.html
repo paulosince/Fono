@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FonoMundi">
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles-v10.css">
+  <link rel="stylesheet" href="css/styles-v11.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -63,19 +63,18 @@
     </section>
 
     <section id="story-view" class="view story-view" hidden>
-      <div class="story-layout">
-        <figure class="card card-back story-figure">
-          <div class="card-inner"><img id="story-image" alt=""><div class="card-caption"><span id="story-title"></span></div></div>
-        </figure>
-        <article class="card card-front">
-          <div class="card-inner">
-            <p class="story-text" id="story-text"></p>
-            <h2 class="question-pill" data-ui="question"></h2>
-            <div class="options" id="options"></div>
-          </div>
-        </article>
-      </div>
-      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <figure class="story-hero">
+        <img id="story-image" alt="">
+        <div class="story-hero-caption"><h1 id="story-title"></h1></div>
+      </figure>
+      <article class="story-sheet">
+        <div class="story-reading">
+          <p class="story-text" id="story-text"></p>
+          <h2 class="question-pill" data-ui="question"></h2>
+          <div class="options" id="options"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
+      </article>
     </section>
 
     <p class="load-error" id="load-error" hidden>Could not load stories.</p>
@@ -83,6 +82,6 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/app-v10.js"></script>
+  <script src="js/app-v11.js"></script>
 </body>
 </html>
