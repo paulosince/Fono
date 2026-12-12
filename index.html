@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FonoMundi">
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles-v6.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -31,7 +31,7 @@
       var splash = document.getElementById("brand-splash");
       var now = new Date();
       var day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
-      var key = "fonomundi.splash.lastDay";
+      var key = "fonomundi.splash.lastDay.v2";
       try {
         if (localStorage.getItem(key) === day) return;
         localStorage.setItem(key, day);

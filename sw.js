@@ -1,10 +1,10 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v5';
+var CACHE_VERSION = 'fono-v6';
 
 var APP_SHELL = [
   './',
   'index.html',
-  'css/styles.css',
+  'css/styles-v6.css',
   'js/app.js',
   'data/stories.json',
   'manifest.webmanifest',
@@ -23,7 +23,7 @@ var APP_SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then(function (cache) { return cache.addAll(APP_SHELL); })
+      .then(function (cache) { return cache.addAll(APP_SHELL.map(function (url) { return new Request(url, { cache: 'reload' }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -37,14 +37,23 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Stale-while-revalidate: answer from cache (works offline), refresh in background.
+// Network-first for navigation keeps the HTML and versioned stylesheet in sync.
+// Assets remain available offline and use exact cache keys.
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   event.respondWith(
     caches.open(CACHE_VERSION).then(function (cache) {
-      return cache.match(req, { ignoreSearch: true }).then(function (cached) {
+      if (req.mode === 'navigate') {
+        return fetch(req, { cache: 'no-cache' }).then(function (res) {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(function () {
+          return cache.match(req).then(function (cached) { return cached || cache.match('index.html'); });
+        });
+      }
+      return cache.match(req).then(function (cached) {
         var network = fetch(req).then(function (res) {
           if (res && res.ok) cache.put(req, res.clone());
           return res;
