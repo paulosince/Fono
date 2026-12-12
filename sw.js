@@ -1,12 +1,12 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v6';
+var CACHE_VERSION = 'fono-v7';
 
 var APP_SHELL = [
   './',
   'index.html',
   'css/styles-v6.css',
-  'js/app.js',
-  'data/stories.json',
+  'js/app.js?v=7',
+  'data/stories.json?v=7',
   'manifest.webmanifest',
   'assets/flags/gb.svg',
   'assets/flags/br.svg',
@@ -17,7 +17,7 @@ var APP_SHELL = [
   'assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
   'assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2'
 ].concat([66, 68, 73, 74, 75, 76, 77, 78, 79, 80].map(function (n) {
-  return 'assets/stories/card-0' + n + '.svg';
+  return 'assets/stories-cinema/card-0' + n + '.webp';
 }));
 
 self.addEventListener('install', function (event) {
