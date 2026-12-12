@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FonoMundi">
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles-v8.css">
+  <link rel="stylesheet" href="css/styles-v9.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -56,10 +56,9 @@
   <main id="main">
     <section id="deck-view" class="view deck-view">
       <div class="deck-area">
-        <button type="button" class="deck-nav" id="prev"><span aria-hidden="true">‹</span></button>
         <div class="deck" id="deck"></div>
-        <button type="button" class="deck-nav" id="next"><span aria-hidden="true">›</span></button>
       </div>
+      <div class="deck-pagination" id="deck-pagination" role="group" aria-label="Story navigation"></div>
       <p class="deck-hint" data-ui="deckHint"></p>
     </section>
 
@@ -85,6 +84,6 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/app-v8.js"></script>
+  <script src="js/app-v9.js"></script>
 </body>
 </html>
