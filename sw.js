@@ -1,11 +1,12 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v18';
+var CACHE_VERSION = 'fono-v19';
 
 var APP_SHELL = [
   './',
   'index.html',
-  'css/styles-v12.css?v=16',
-  'js/app-v12.js?v=16',
+  'css/styles-v12.css?v=19',
+  'js/app-v12.js?v=19',
+  'js/account-v1.js?v=19',
   'data/stories.json?v=7',
   'manifest.webmanifest?v=13',
   'assets/flags/gb.svg',
@@ -46,8 +47,8 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith(
     caches.open(CACHE_VERSION).then(function (cache) {
-      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/app-v12\.js)$/.test(new URL(req.url).pathname)) {
-        return fetch(req, { cache: 'reload' }).then(function (res) {
+      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/(?:app-v12|account-v1)\.js)$/.test(new URL(req.url).pathname)) {
+        return fetch(req, { cache: 'no-store' }).then(function (res) {
           if (res && res.ok) cache.put(req, res.clone());
           return res;
         }).catch(function () {
