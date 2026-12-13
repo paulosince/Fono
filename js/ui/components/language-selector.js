@@ -1,4 +1,6 @@
 export function mountLanguageSelector(host, languages, onSelect) {
+    const controller = new AbortController();
+    const options = {signal:controller.signal};
     var trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'lang-trigger';
@@ -10,9 +12,9 @@ export function mountLanguageSelector(host, languages, onSelect) {
     menu.className = 'language-options';
     menu.hidden = true;
     function toggle(open) { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); }
-    trigger.addEventListener('click', function () { toggle(menu.hidden); });
-    document.addEventListener('click', function (e) { if (!host.contains(e.target)) toggle(false); });
-    host.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { toggle(false); trigger.focus(); e.stopPropagation(); } });
+    trigger.addEventListener('click', function () { toggle(menu.hidden); },options);
+    document.addEventListener('click', function (e) { if (!host.contains(e.target)) toggle(false); },options);
+    host.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { toggle(false); trigger.focus(); e.stopPropagation(); } },options);
     host.appendChild(trigger);
     host.appendChild(menu);
     languages.forEach(function (lang) {
@@ -26,7 +28,19 @@ export function mountLanguageSelector(host, languages, onSelect) {
       img.src = lang.flag;
       img.alt = '';
       btn.appendChild(img);
-      btn.addEventListener('click', function () { onSelect(lang.code); toggle(false); trigger.focus(); });
+      btn.addEventListener('click', function () { onSelect(lang.code); toggle(false); trigger.focus(); },options);
       menu.appendChild(btn);
+    });
+    const front=trigger.querySelector('.flag-front');
+    const buttons=[...menu.querySelectorAll('.lang')];
+    return Object.freeze({
+      update(code) {
+        const label=({en:'Language',pt:'Idioma',it:'Lingua'})[code] || 'Language';
+        host.setAttribute('aria-label',label);
+        const active=languages.find(lang=>lang.code===code);
+        if(active){if(front.getAttribute('src')!==active.flag)front.src=active.flag;trigger.setAttribute('aria-label',active.label+' — '+label);}
+        for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.lang===code));
+      },
+      dispose(){controller.abort();trigger.remove();menu.remove();}
     });
   }
