@@ -1,4 +1,4 @@
-import { FonoProfile } from './profile-v1.js?v=34';
+import { FonoProfile } from './profile-v1.js?v=37';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
