@@ -1,0 +1,86 @@
+/* ---------- Confetti ---------- */
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-confetti);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--w, 10px);
+  height: var(--h, 16px);
+  border-radius: 2px;
+  background: var(--color);
+  opacity: 0;
+  animation: confetti-fall var(--duration, 2.6s) cubic-bezier(0.25, 0.6, 0.5, 1) var(--delay, 0s) forwards;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(7px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--rot, 540deg)); }
+}
+
+/* ---------- Animations off ---------- */
+
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.no-anim .confetti { display: none; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 520px) {
+  body { font-size: 1rem; }
+  .back-label { display: none; }
+  .back { padding: 0 12px; }
+  .topbar { gap: 8px; }
+  .header-wordmark { font-size: 1.55rem; }
+  .controls { gap: 8px; }
+  .langs { gap: 4px; }
+  .lang { width: 44px; height: 44px; }
+  .lang img { width: 32px; height: 21.3333px; }
+  .card { padding: 8px; border-radius: 18px; }
+  .card-inner { border-radius: 12px; }
+  .card-caption { padding-left: 14px; padding-right: 14px; padding-bottom: 16px; }
+  .option { padding: 10px 4px 12px; }
+  .option-letter { width: 32px; height: 32px; }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
+  .header-wordmark { font-size: 1.4rem; }
+  .controls { gap: 5px; }
+}
+
