@@ -75,17 +75,47 @@
       }
     });
   }
-  function register(name, initial) {
-    if (Object.hasOwn(slices, name)) throw new Error('Duplicate state slice: '+name);
-    const proxy = new Proxy(initial, {
-      set(target, key, value) {
+  const owned = new WeakMap(), raw = new WeakMap();
+  function observable(value, path) {
+    if (!value || typeof value !== 'object') return value;
+    value = raw.get(value) || value;
+    const proto = Object.getPrototypeOf(value);
+    if (!Array.isArray(value) && proto !== Object.prototype && proto !== null) return value;
+    let byPath = owned.get(value);
+    if (!byPath) { byPath = new Map(); owned.set(value,byPath); }
+    if (byPath.has(path)) return byPath.get(path);
+    const proxy = new Proxy(value,{
+      get(target,key,receiver) {
+        const child = Reflect.get(target,key,receiver);
+        return typeof key === 'symbol' ? child : observable(child,path+'.'+key);
+      },
+      set(target,key,next) {
         const previous = target[key];
-        if (Object.is(previous, value)) return true;
-        if (!Reflect.set(target, key, value)) return false;
-        notify(name+'.'+String(key), value, previous);
+        next = raw.get(next) || next;
+        if (Object.is(previous,next)) return true;
+        const length = Array.isArray(target) ? target.length : null;
+        if (!Reflect.set(target,key,next)) return false;
+        batch(()=>{
+          notify(path+'.'+String(key),next,previous);
+          if (length !== null && key !== 'length' && length !== target.length)
+            notify(path+'.length',target.length,length);
+        });
+        return true;
+      },
+      deleteProperty(target,key) {
+        if (!Object.hasOwn(target,key)) return true;
+        const previous = target[key];
+        if (!Reflect.deleteProperty(target,key)) return false;
+        notify(path+'.'+String(key),undefined,previous);
         return true;
       }
     });
+    byPath.set(path,proxy); raw.set(proxy,value);
+    return proxy;
+  }
+  function register(name, initial) {
+    if (Object.hasOwn(slices, name)) throw new Error('Duplicate state slice: '+name);
+    const proxy = observable(initial,name);
     slices[name] = proxy;
     return proxy;
   }
