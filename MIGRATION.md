@@ -13,9 +13,9 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 ## 02 — Modularização
 
 - [ ] **02.01** Consolidar diretórios
-- [ ] **02.02** Concluir ES Modules
-- [ ] **02.03** Eliminar globais desnecessários
-- [ ] **02.04** Dependências explícitas
+- [x] **02.02** Concluir ES Modules
+- [x] **02.03** Eliminar globais desnecessários
+- [x] **02.04** Dependências explícitas
 - [ ] **02.05** Eliminar ciclos
 - [ ] **02.06** Centralizar inicialização e ciclo de vida
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 10/70. Produção não alterada.
+Total: 13/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -111,3 +111,5 @@ Total: 10/70. Produção não alterada.
 04.05: subscription scope lifecycle API implemented; component adoption tracked under 04.04 and runtime validation under 10.01.
 
 01.05: initial public visual and behavioral baseline registered in docs/visual-baseline.md; full regression and authenticated coverage remain pending under 10.02–10.07.
+
+02.02–02.04: five main scripts use ES module interfaces and explicit imports; browser regression and cache version alignment pending.
