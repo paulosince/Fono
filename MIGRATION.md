@@ -46,7 +46,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **05.01** Contrato de componentes
 - [x] **05.02** Header e idioma
 - [x] **05.03** TabBar
-- [ ] **05.04** Deck e cards
+- [x] **05.04** Deck e cards
 - [ ] **05.05** Histórias e atividades
 - [ ] **05.06** Respostas e feedback
 - [ ] **05.07** Perfil e preferências
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 30/70. Produção não alterada.
+Total: 31/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -147,3 +147,5 @@ Total: 30/70. Produção não alterada.
 05.02: language selector owns stable nodes, update and disposal; header markup remains static and existing account module owns account controls. Runtime validation pending.
 
 05.03: TabBar presentation extracted; existing DOM, navigation and pane animation logic retained. Cache revision 43. Runtime validation pending.
+
+05.04: deck and card presentation extracted, one mount per app lifetime; original gesture and animation engine retained. Dynamic catalog reconciliation and disposal not implemented; runtime regression pending. Revision 44.
