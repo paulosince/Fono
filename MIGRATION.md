@@ -131,3 +131,5 @@ Total: 23/70. Produção não alterada.
 03.09: shared language, animation and reduced-motion preferences; existing DOM language projection and observers retained for compatibility; derived motion deduplication and browser regression pending.
 
 03.10: connectivity slice initialized and updated on online/offline/pageshow; sync status uninitialized and pending count unknown until phase 09. Module/cache revision aligned to 39; no new remote writes. Browser tests pending.
+
+03.11 partial: profile story projection now derived from canonical catalog; motion and editor identity derivations still pending.
