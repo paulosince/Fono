@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-refactor-v38';
+var CACHE_VERSION = 'fono-refactor-v39';
 
 var APP_SHELL = [
   './',
@@ -9,13 +9,14 @@ var APP_SHELL = [
   'css/legal-v1.css',
   'css/styles-v12.css?v=26',
   'js/core/state.js',
-  'js/main.js?v=38',
-  'js/ui/stories.js?v=38',
-  'js/ui/account.js?v=38',
-  'js/ui/editor.js?v=38',
-  'js/ui/profile.js?v=38',
+  'js/core/connectivity.js',
+  'js/main.js?v=39',
+  'js/ui/stories.js?v=39',
+  'js/ui/account.js?v=39',
+  'js/ui/editor.js?v=39',
+  'js/ui/profile.js?v=39',
   'css/profile-v1.css?v=34',
-  'js/ui/story-stages.js?v=38',
+  'js/ui/story-stages.js?v=39',
   'css/editor-v1.css',
   'data/stories.json?v=7',
   'manifest.webmanifest?v=13',
