@@ -19,10 +19,9 @@ import { State } from '../core/state.js';
   var FLY_MS = 300;          // keep in sync with .deck-card.flying in the CSS
 
 
+  const preferences = State.get('preferences');
   var state = State.register('stories', {
     catalog: null,
-    lang: 'en',
-    animations: true,
     order: [],        // story indexes; order[0] is the top of the deck
     busy: false,      // a card is flying out
     story: null,      // current story object
@@ -57,11 +56,11 @@ import { State } from '../core/state.js';
   // ---------- Helpers ----------
 
   function t(key) {
-    return (state.catalog.ui[state.lang] && state.catalog.ui[state.lang][key]) || state.catalog.ui[state.catalog.defaultLanguage][key] || '';
+    return (state.catalog.ui[preferences.lang] && state.catalog.ui[preferences.lang][key]) || state.catalog.ui[state.catalog.defaultLanguage][key] || '';
   }
 
   function tr(field) {
-    return field[state.lang] || field[state.catalog.defaultLanguage];
+    return field[preferences.lang] || field[state.catalog.defaultLanguage];
   }
 
   function shuffle(list) {
@@ -113,22 +112,22 @@ import { State } from '../core/state.js';
   // ---------- UI chrome ----------
 
   function renderUi() {
-    el.root.lang = state.lang;
+    el.root.lang = preferences.lang;
     var nodes = document.querySelectorAll('[data-ui]');
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].textContent = t(nodes[i].getAttribute('data-ui'));
     }
-    el.langs.setAttribute('aria-label', ({ en: 'Language', pt: 'Idioma', it: 'Lingua' })[state.lang] || 'Language');
+    el.langs.setAttribute('aria-label', ({ en: 'Language', pt: 'Idioma', it: 'Lingua' })[preferences.lang] || 'Language');
     el.back.setAttribute('aria-label', t('back'));
-    el.pagination.setAttribute('aria-label', ({ en: 'Story navigation', pt: 'Navegação entre histórias', it: 'Navigazione tra le storie' })[state.lang] || 'Story navigation');
+    el.pagination.setAttribute('aria-label', ({ en: 'Story navigation', pt: 'Navegação entre histórias', it: 'Navigazione tra le storie' })[preferences.lang] || 'Story navigation');
     document.title = 'FonoMundi — ' + t('chooseStory');
 
-    var active = state.catalog.languages.find(function (lang) { return lang.code === state.lang; });
+    var active = state.catalog.languages.find(function (lang) { return lang.code === preferences.lang; });
     var trigger = el.langs.querySelector('.lang-trigger');
     if (trigger && active) { trigger.querySelector('.flag-front').src = active.flag; trigger.setAttribute('aria-label', active.label + ' — ' + el.langs.getAttribute('aria-label')); }
     var buttons = el.langs.querySelectorAll('.lang');
     for (var j = 0; j < buttons.length; j++) {
-      buttons[j].setAttribute('aria-pressed', String(buttons[j].dataset.lang === state.lang));
+      buttons[j].setAttribute('aria-pressed', String(buttons[j].dataset.lang === preferences.lang));
     }
   }
 
@@ -266,7 +265,7 @@ import { State } from '../core/state.js';
       state.busy = false;
     }
 
-    if (!state.animations) {
+    if (!preferences.animations) {
       finish();
       return;
     }
@@ -421,7 +420,7 @@ import { State } from '../core/state.js';
       markCorrect(btn);
       var all = el.options.querySelectorAll('.option');
       for (var i = 0; i < all.length; i++) all[i].disabled = true;
-      if (state.animations) launchConfetti();
+      if (preferences.animations) launchConfetti();
     } else {
       state.wrong.push(id);
       markWrong(btn, true);
@@ -513,7 +512,7 @@ import { State } from '../core/state.js';
     }
     var card = cards[index];
     var from = card.getBoundingClientRect();
-    var animate = !fromHistory && state.animations && from.width > 0 && from.height > 0;
+    var animate = !fromHistory && preferences.animations && from.width > 0 && from.height > 0;
     var story = state.catalog.stories[index];
     state.story = story;
     if (!FonoEditor?.isPreview()) FonoProfile?.remember(story.id);
@@ -622,7 +621,7 @@ import { State } from '../core/state.js';
   function setLang(code) {
     if (!supportedLanguage(code)) return;
     try { localStorage.setItem(LANGUAGE_KEY, code); } catch (_) {}
-    state.lang = code;
+    preferences.lang = code;
     renderUi();
     updateProfileStories();
     updateDeckLabels();
@@ -633,7 +632,7 @@ import { State } from '../core/state.js';
   }
 
   function setAnimations(on) {
-    state.animations = on;
+    preferences.animations = on;
     el.root.classList.toggle('no-anim', !on);
     if (!on) {
       finishStoryTransition();
@@ -674,7 +673,7 @@ import { State } from '../core/state.js';
 
   function init(json) {
     state.catalog = json;
-    state.lang = initialLanguage();
+    preferences.lang = initialLanguage();
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateMotion() { setAnimations(!(motion && motion.matches) && !FonoProfile?.reducesMotion()); }
     updateMotion();
