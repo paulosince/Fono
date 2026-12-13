@@ -121,3 +121,12 @@
 .placeholder-list p { margin:1px 0 0; color:#49574e; font-size:.88rem; line-height:1.35; }
 .no-anim .profile-nav .nav-pill,.no-anim .profile-nav button {transition:none}
 @media(prefers-reduced-motion:reduce) { .profile-nav .nav-pill,.profile-nav button { transition:none; } }
+
+/* A sombra acompanha a profundidade do baralho na prévia. */
+.profile-preview-shell .deck-card[data-pos="0"] {
+  box-shadow: 0 15px 38px -6px rgba(27, 67, 42, .27);
+}
+.profile-preview-shell .deck-card[data-pos="1"],
+.profile-preview-shell .deck-card[data-pos="2"] {
+  box-shadow: 0 9px 26px -5px rgba(30, 66, 44, .18);
+}
