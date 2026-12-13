@@ -405,10 +405,7 @@ import { State } from '../core/state.js';
     state.solved = false;
     clearConfetti();
     renderStory();
-    el.root.classList.add('story-open');
     if (animate) el.root.classList.add('story-opening');
-    el.deckView.hidden = true;
-    el.storyView.hidden = false;
     FonoProfile?.setStoryOpen(true);
 
     window.scrollTo(0, 0);
@@ -453,10 +450,6 @@ import { State } from '../core/state.js';
     FonoEditor?.setPreview(null);
     FonoStages?.clear();
     clearConfetti();
-    el.storyView.hidden = true;
-    el.deckView.hidden = false;
-
-    el.root.classList.remove('story-open');
     FonoProfile?.setStoryOpen(false);
     window.scrollTo(0, 0);
     var top = cards[state.order[0]];
@@ -610,8 +603,6 @@ import { State } from '../core/state.js';
     .then(init)
     .catch(function (err) {
       console.error(err);
-      el.deckView.hidden = true;
-      el.loadError.hidden = false;
       FonoProfile?.setDeckError();
     });
 
