@@ -1,5 +1,6 @@
-import { mountProfileView } from './components/profile-view.js?v=49';
-import { mountTabBar } from './components/tab-bar.js?v=49';
+import { mountAppShell } from './components/app-shell.js?v=50';
+import { mountProfileView } from './components/profile-view.js?v=50';
+import { mountTabBar } from './components/tab-bar.js?v=50';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
@@ -109,29 +110,8 @@ export const FonoProfile = (function () {
     const lang=preferences.lang,active=enabled();
     profileView.render({lang:words[lang]?lang:'en',l:words[lang]||words.en,c:copy[lang]||copy.en,active,user:session.user,reduced:reduced(),systemReducedMotion:preferences.systemReducedMotion,stories:active?profileStories():[],state:active?progress():null});
   }
-  function layout() {
-    const active = enabled(), onTabs = active && !navigation.storyOpen;
-    root.classList.toggle('profile-preview-shell',active);
-    const pending = navigation.dockPending && !active && !navigation.storyOpen;
-    tabBar.update({onTabs,pending,section:navigation.section});
-    for (const id of order) {
-      const selected = onTabs && id===navigation.section;
-      const exit = onTabs && moving?.from===id;
-      // Deck hidden state is owned by the story engine; the tab host never overwrites it.
-      if (id !== 'stories') panes[id].hidden = !selected && !exit;
-      panes[id].toggleAttribute('data-pane-hidden',onTabs && !selected && !exit);
-      panes[id].toggleAttribute('data-pane-out',!!exit);
-      panes[id].inert = !!exit || (onTabs && !selected);
-    }
-    byId('load-error').hidden = !navigation.deckError || (onTabs && navigation.section!=='stories');
-    if (active && account.parentNode !== host) {
-      if (dialog.open) dialog.close();
-      const status = byId('account-status');
-      if (status.textContent === (session.user.email || session.user.name)) status.textContent = '';
-      host.append(account);
-    }
-    if (!active && account.parentNode !== dialog) dialog.append(account);
-  }
+  const shell=mountAppShell({root,panes,tabBar,account,dialog,host,byId,order});
+  function layout(){shell.layout({active:enabled(),storyOpen:navigation.storyOpen,dockPending:navigation.dockPending,section:navigation.section,deckError:navigation.deckError,exitFrom:moving?.from,user:session.user});}
   function paint() { layout(); render(); }
   function cancelMovement() {
     const prev = moving;
