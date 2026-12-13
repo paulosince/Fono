@@ -1,5 +1,5 @@
-import { mountProfileView } from './components/profile-view.js?v=48';
-import { mountTabBar } from './components/tab-bar.js?v=48';
+import { mountProfileView } from './components/profile-view.js?v=49';
+import { mountTabBar } from './components/tab-bar.js?v=49';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
