@@ -1,5 +1,5 @@
-import { FonoEditor } from './editor-v1.js?v=34';
-import { FonoProfile } from './profile-v1.js?v=34';
+import { FonoEditor } from './editor-v1.js?v=37';
+import { FonoProfile } from './profile-v1.js?v=37';
 (function(){
 'use strict';
 var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
