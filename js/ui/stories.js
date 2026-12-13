@@ -699,7 +699,7 @@ import { State } from '../core/state.js';
       var index = storyHistoryIndex(event.state);
       if (index === -1) {
         showDeck();
-      } else if (state.story !== state.catalog.stories[index]) {
+      } else if (!State.same(state.story,state.catalog.stories[index])) {
         showDeck();
         openStory(index, true);
       }
