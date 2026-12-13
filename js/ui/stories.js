@@ -1,8 +1,8 @@
-import { mountDeck } from './components/deck.js?v=45';
-import { mountLanguageSelector } from './components/language-selector.js?v=45';
-import { FonoStages } from './story-stages.js?v=45';
-import { FonoEditor } from './editor.js?v=45';
-import { FonoProfile } from './profile.js?v=45';
+import { mountDeck } from './components/deck.js?v=46';
+import { mountLanguageSelector } from './components/language-selector.js?v=46';
+import { FonoStages } from './story-stages.js?v=46';
+import { FonoEditor } from './editor.js?v=46';
+import { FonoProfile } from './profile.js?v=46';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
@@ -242,52 +242,44 @@ import { State } from '../core/state.js';
     FonoStages?.mount(story, FonoEditor?.getRelease(), state.solved);
   }
 
+  const optionViews = new Map();
+  let optionStory = null;
+  let feedbackKey = null, feedbackText = null;
   function renderOptions() {
-    el.options.textContent = '';
-    state.optionOrder.forEach(function (id, index) {
-      var option = findOption(id);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'option';
-      btn.dataset.id = id;
-
-      var letter = document.createElement('span');
-      letter.className = 'option-letter';
-      letter.setAttribute('aria-hidden', 'true');
-      letter.textContent = String.fromCharCode(65 + index);
-
-      var text = document.createElement('span');
-      text.textContent = tr(option.text);
-
-      btn.appendChild(letter);
-      btn.appendChild(text);
-
-      if (state.wrong.indexOf(id) !== -1) markWrong(btn, false);
-      if (state.solved && id === state.story.correctOptionId) markCorrect(btn);
-      if (state.solved) btn.disabled = true;
-
-      btn.addEventListener('click', function () { answer(id, btn); });
-      el.options.appendChild(btn);
+    if (!State.same(optionStory,state.story)) {
+      el.options.replaceChildren();optionViews.clear();optionStory=state.story;
+    }
+    const wanted=new Set(state.optionOrder);
+    for(const [id,view] of optionViews)if(!wanted.has(id)){view.btn.remove();optionViews.delete(id);}
+    state.optionOrder.forEach(function(id,index){
+      const option=findOption(id);
+      let view=optionViews.get(id);
+      if(!view){
+        const btn=document.createElement('button');btn.type='button';btn.className='option';btn.dataset.id=id;
+        const letter=document.createElement('span');letter.className='option-letter';letter.setAttribute('aria-hidden','true');
+        const text=document.createElement('span');btn.append(letter,text);
+        btn.addEventListener('click',()=>answer(id,btn));
+        view={btn,letter,text};optionViews.set(id,view);
+      }
+      const {btn,letter,text}=view;
+      if(el.options.children[index]!==btn)el.options.insertBefore(btn,el.options.children[index]||null);
+      const label=tr(option.text);if(text.textContent!==label)text.textContent=label;
+      const wrong=state.wrong.indexOf(id)!==-1,correct=state.solved&&id===state.story.correctOptionId;
+      if(wrong&&!btn.classList.contains('is-wrong'))markWrong(btn,false);
+      if(correct&&!btn.classList.contains('is-correct'))markCorrect(btn);
+      if(!wrong&&!correct){btn.classList.remove('is-wrong','is-correct');const value=String.fromCharCode(65+index);if(letter.textContent!==value||letter.children.length)letter.textContent=value;}
+      btn.disabled=wrong||state.solved;
     });
   }
 
   function renderFeedback() {
-    el.feedback.className = 'feedback';
-    el.feedback.textContent = '';
-    var key = null, name = null;
-    if (state.solved) {
-      key = 'correct'; name = 'check';
-      el.feedback.classList.add('is-correct');
-    } else if (state.wrong.length) {
-      key = 'tryAgain'; name = 'retry';
-      el.feedback.classList.add('is-wrong');
+    const key=state.solved?'correct':state.wrong.length?'tryAgain':null;
+    el.feedback.className='feedback'+(key==='correct'?' is-correct':key?' is-wrong':'');
+    if(key!==feedbackKey){
+      el.feedback.replaceChildren();feedbackText=null;feedbackKey=key;
+      if(key){feedbackText=document.createElement('span');el.feedback.append(icon(key==='correct'?'check':'retry'),feedbackText);}
     }
-    if (key) {
-      el.feedback.appendChild(icon(name));
-      var text = document.createElement('span');
-      text.textContent = t(key);
-      el.feedback.appendChild(text);
-    }
+    if(feedbackText){const label=t(key);if(feedbackText.textContent!==label)feedbackText.textContent=label;}
   }
 
   function markWrong(btn, animate) {
@@ -457,6 +449,7 @@ import { State } from '../core/state.js';
     if (!state.story) return;
     finishStoryTransition();
     state.story = null;
+    optionStory = null;optionViews.clear();el.options.replaceChildren();
     FonoEditor?.setPreview(null);
     FonoStages?.clear();
     clearConfetti();
