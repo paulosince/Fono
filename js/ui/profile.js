@@ -1,4 +1,4 @@
-import { mountTabBar } from './components/tab-bar.js?v=43';
+import { mountTabBar } from './components/tab-bar.js?v=44';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
