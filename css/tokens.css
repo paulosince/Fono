@@ -1,0 +1,56 @@
+:root {
+  /* Clinic palette. Contrast checked against WCAG 2 (ratios in comments).
+     Brand gold and orange are never used for small text: use the -text tones. */
+  --brand-green: #149E49;   /* wordmark, card frames and accent surfaces */
+  --green: #087536;         /* darker shade of brand green for readable text */
+  --green-light: #087A39;   /* correct state, high contrast with white */
+  --green-soft: #E5F5EB;    /* selected / correct background */
+  --gold: #BA8F2E;          /* brand: borders and highlights only */
+  --gold-text: #80611A;     /* gold for small text (5.6:1 on cream) */
+  --gold-soft: #F6EDD6;     /* tips for parents */
+  --orange: #D4643E;        /* brand: "try again" border and icons only */
+  --orange-text: #B04A27;   /* orange for small text (5.3:1 on cream) */
+  --orange-soft: #FBE7DE;   /* "try again" background */
+
+  --bg: #FDFBF5;            /* cream page background */
+  --surface: #FFFFFF;       /* cards */
+  --text: #1E2A24;          /* main text (14.4:1 on cream) */
+  --muted: #55605A;         /* secondary text (6.3:1 on cream) */
+  --border: #EADFC6;        /* separates white cards from the cream page */
+  --primary: var(--brand-green);
+
+  /* Card (softened version of the physical card) */
+  --frame: var(--brand-green);
+  --panel: var(--surface);
+  --inner-line: var(--gold);
+  --pill: var(--green);
+  --letter: var(--green-soft);
+  --letter-text: var(--green);
+
+  --correct: var(--green-light);
+  --correct-soft: var(--green-soft);
+  --wrong: var(--orange);
+  --wrong-strong: var(--orange-text);
+  --wrong-soft: var(--orange-soft);
+
+  --topbar-h: 64px;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+/* Spatial layer contract. Values preserve existing stacking contexts. */
+:root {
+  --layer-brand-splash: 100;
+  --layer-story-flip: 90;
+  --layer-confetti: 50;
+  --layer-dock: 45;
+  --layer-language-menu: 45;
+  --layer-header: 40;
+  --layer-deck-front: 30;
+  --layer-deck-middle: 20;
+  --layer-deck-back: 10;
+  --layer-story-nav: 5;
+  --layer-card-outline: 2;
+  --layer-local-front: 1;
+  --layer-local-base: 0;
+}
+
+:root { --dock-space: calc(78px + env(safe-area-inset-bottom)); }
