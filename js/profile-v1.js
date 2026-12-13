@@ -1,4 +1,4 @@
-(function () {
+export const FonoProfile = (function () {
   'use strict';
   const byId = id => document.getElementById(id);
   const root = document.documentElement, nav = byId('profile-nav'), viewport = byId('tab-viewport');
@@ -244,7 +244,7 @@
   });
   new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
   motionMedia.addEventListener?.('change',render);
-  window.FonoProfile = {
+  const apiExport = {
     enabled, outsideDeck:()=>enabled()&&section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next, keepPending=false) {
       role=next;
@@ -273,4 +273,5 @@
     remember:id=>record(id,false), markSolved:id=>record(id,true)
   };
   paint();
+return apiExport;
 })();
