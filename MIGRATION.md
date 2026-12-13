@@ -58,9 +58,9 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **06.01** App Shell
 - [x] **06.02** Camadas
 - [x] **06.03** Gerenciamento espacial
-- [ ] **06.04** Separar navegação e transições
-- [ ] **06.05** CSS quando equivalente
-- [ ] **06.06** Preservar gestos e animações
+- [x] **06.04** Separar navegação e transições
+- [x] **06.05** CSS quando equivalente
+- [x] **06.06** Preservar gestos e animações
 
 ## 07 — CSS
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 39/70. Produção não alterada.
+Total: 42/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -165,3 +165,5 @@ Total: 39/70. Produção não alterada.
 06.02: named CSS spatial layers preserve existing numeric z-index values and stacking contexts; native dialogs remain in browser top layer. Runtime validation pending. Cache revision 51.
 
 06.03: App Shell now projects deck/story visibility and story-open class from navigation state; story controller retains transition timing. Browser regression pending. Revision 52.
+
+06.04–06.06: pane motion, CSS-driven story flip and card pointer gestures extracted. Existing CSS transitions retained; WAAPI retained for dynamic geometry where equivalence not demonstrated. Gesture/animation regression pending in 10.04. Revision 53.
