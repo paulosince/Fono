@@ -51,7 +51,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **05.06** Respostas e feedback
 - [x] **05.07** Perfil e preferências
 - [x] **05.08** Autenticação e editor
-- [ ] **05.09** Preservar identidade, foco e scroll
+- [x] **05.09** Preservar identidade, foco e scroll
 
 ## 06 — Arquitetura espacial
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 35/70. Produção não alterada.
+Total: 36/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -157,3 +157,5 @@ Total: 35/70. Produção não alterada.
 05.07: profile and preference presentation extracted; progress and session rules retained; static DOM and avatar key retained. Runtime validation pending. Revision 47.
 
 05.08: account and editor overview presentation extracted; account avatar identity retained. Editor overview still rebuilds dynamic content on refresh, pending identity/focus work in 05.09. Runtime validation pending. Revision 48.
+
+05.09: editor section reconciliation and focus/scroll restoration implemented for retained nodes. Changed groups still rebuild; browser identity, focus and scroll tests pending. Revision 49.
