@@ -1,4 +1,5 @@
-import { mountTabBar } from './components/tab-bar.js?v=46';
+import { mountProfileView } from './components/profile-view.js?v=47';
+import { mountTabBar } from './components/tab-bar.js?v=47';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
@@ -75,7 +76,7 @@ export const FonoProfile = (function () {
   };
   const session = State.register('session', {user:null,role:null});
   const profile = State.register('profile', {firstActivation:true});
-  let callbacks = {}, avatarKey = null;
+  let callbacks = {};
   let moving = null, queued = null;
   const progressState = State.register('progress', {records:Object.create(null)});
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
@@ -103,75 +104,11 @@ export const FonoProfile = (function () {
     if (solved && !state.solved.includes(id)) state.solved.push(id);
     write(progressKey(),JSON.stringify(state));
   }
-  function fillAvatar(el) {
-    const name = session.user.name || session.user.email || '?';
-    const fallback = document.createElement('span');
-    fallback.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || '?';
-    el.replaceChildren(fallback);
-    if (!session.user.image) return;
-    try {
-      const url = new URL(session.user.image);
-      if (url.protocol !== 'https:') return;
-      const img = new Image();
-      img.alt = ''; img.referrerPolicy = 'no-referrer';
-      img.onload = () => { if (el.contains(fallback)) el.replaceChildren(img); };
-      img.src = url.href;
-    } catch (_) {}
+  const profileView=mountProfileView({byId,viewport,tabBar,profileTab});
+  function render(){
+    const lang=preferences.lang,active=enabled();
+    profileView.render({lang:words[lang]?lang:'en',l:words[lang]||words.en,c:copy[lang]||copy.en,active,user:session.user,reduced:reduced(),systemReducedMotion:preferences.systemReducedMotion,stories:active?profileStories():[],state:active?progress():null});
   }
-  function text(id, value) { byId(id).textContent = value; }
-  function render() {
-    const lang = preferences.lang, l = words[lang] || words.en;
-    const c = copy[lang] || copy.en;
-    tabBar.updateLabels(l.nav,{...c,profile:l.profile});
-    viewport.querySelectorAll('[data-tab-copy]').forEach(el => { el.textContent = c[el.dataset.tabCopy]; });
-    for (const [id,key] of [
-      ['eyebrow','preview'],['title','profile'],['progress-title','progress'],
-      ['progress-note','progressNote'],['progress-caption','completed'],
-      ['prefs-title','prefs'],['lang-label','language'],['motion-label','motion'],
-      ['account-title','account'],['created-label','created'],
-      ['legal-title','legal'],['privacy','privacy'],['terms','terms']
-    ]) text('profile-'+id,l[key]);
-    byId('profile-language').value = words[lang] ? lang : 'en';
-    const motion = byId('profile-motion');
-    motion.checked = reduced() || preferences.systemReducedMotion;
-    motion.disabled = preferences.systemReducedMotion;
-    text('profile-motion-note',preferences.systemReducedMotion ? l.system : '');
-    if (!enabled()) {
-      text('profile-name',''); text('profile-email',''); text('profile-created',''); text('profile-verified','');
-      byId('profile-created').removeAttribute('datetime');
-      byId('profile-avatar').replaceChildren();
-      if (avatarKey !== null) profileTab.querySelector('.nav-icon').replaceChildren(defaultIcon.cloneNode(true));
-      avatarKey = null;
-      return;
-    }
-    text('editor-profile',l.admin);
-    text('editor-invite',l.invite);
-    text('profile-name',session.user.name || session.user.email || l.account);
-    text('profile-email',session.user.name ? session.user.email || '' : '');
-    text('profile-verified',session.user.emailVerified === true ? '✓ ' + l.verified : l.unverified);
-    const date = session.user.createdAt ? new Date(session.user.createdAt) : null;
-    const validDate = date && Number.isFinite(date.getTime());
-    byId('profile-created-row').hidden = !validDate;
-    if (validDate) {
-      const time = byId('profile-created');
-      time.dateTime = date.toISOString();
-      time.textContent = new Intl.DateTimeFormat(lang==='pt'?'pt-BR':lang,{dateStyle:'medium'}).format(date);
-    }
-    const nextAvatarKey = JSON.stringify([session.user.id,session.user.name,session.user.email,session.user.image]);
-    if (avatarKey !== nextAvatarKey) {
-      avatarKey = nextAvatarKey;
-      fillAvatar(byId('profile-avatar')); fillAvatar(profileTab.querySelector('.nav-icon'));
-    }
-    const state = progress();
-    const n = profileStories().filter(s=>state.solved.includes(s.id)).length;
-    text('profile-progress-count',n+' / '+profileStories().length);
-    const bar = byId('profile-progress-bar');
-    bar.max = profileStories().length || 1; bar.value = n;
-    const last = profileStories().find(s=>s.id===state.last), resume = byId('profile-resume');
-    resume.hidden = !last;
-    resume.textContent = last ? l.resume+': '+last.title : '';
-  }
-  const defaultIcon = profileTab.querySelector('svg').cloneNode(true);
   function layout() {
     const active = enabled(), onTabs = active && !navigation.storyOpen;
     root.classList.toggle('profile-preview-shell',active);
