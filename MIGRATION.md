@@ -48,7 +48,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **05.03** TabBar
 - [x] **05.04** Deck e cards
 - [x] **05.05** Histórias e atividades
-- [ ] **05.06** Respostas e feedback
+- [x] **05.06** Respostas e feedback
 - [ ] **05.07** Perfil e preferências
 - [ ] **05.08** Autenticação e editor
 - [ ] **05.09** Preservar identidade, foco e scroll
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 32/70. Produção não alterada.
+Total: 33/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -151,3 +151,5 @@ Total: 32/70. Produção não alterada.
 05.04: deck and card presentation extracted, one mount per app lifetime; original gesture and animation engine retained. Dynamic catalog reconciliation and disposal not implemented; runtime regression pending. Revision 44.
 
 05.05: stage headers and bodies retained across expansion and answer updates; reset on story/release change. Existing main story nodes retained. Hidden stage bodies now retain content; CSS/accessibility regression pending. Revision 45.
+
+05.06: answer buttons keyed by option ID within a story; feedback nodes retained for unchanged feedback type; original answer rules and animation restart retained. Runtime validation pending. Revision 46.
