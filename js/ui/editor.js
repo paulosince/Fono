@@ -6,7 +6,8 @@ const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
 const sessionState=State.get('session');
 const editorState=State.register('editor',{visited:'',published:null,preview:null});
-let identity,token,generation=0,memoryProof=null;
+// Tracks the owner of the current editor credential lifecycle, not the app identity.
+let credentialOwner,token,generation=0,memoryProof=null;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
 function n(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
@@ -45,11 +46,11 @@ function showRole(val,keepDock=false){
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
-function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
+function clear(keepDock=false){generation++;credentialOwner=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
  const id=result?.data?.user?.id;
  if(!id){clear();return;}
- if(identity!==id){clear(!identity);identity=id;}
+ if(credentialOwner!==id){clear(!credentialOwner);credentialOwner=id;}
  const g=++generation;
  let jwt=authToken(result);
  try {
