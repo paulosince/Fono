@@ -623,7 +623,6 @@ import { State } from '../core/state.js';
     try { localStorage.setItem(LANGUAGE_KEY, code); } catch (_) {}
     State.update('preferences','lang',code);
     renderUi();
-    updateProfileStories();
     updateDeckLabels();
     if (state.story) {
       finishStoryTransition();
@@ -640,9 +639,6 @@ import { State } from '../core/state.js';
     }
   }
 
-  function updateProfileStories() {
-    if (state.catalog) FonoProfile?.refreshStories();
-  }
 
   // ---------- Confetti (JS creates pieces, CSS animates them) ----------
 
@@ -680,7 +676,6 @@ import { State } from '../core/state.js';
     renderLangButtons();
     renderUi();
     buildDeck();
-    updateProfileStories();
     FonoProfile?.connect({
       language: setLang, motion: updateMotion,
       resume: function (id) {
