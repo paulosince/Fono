@@ -1,9 +1,11 @@
+import { State } from '../core/state.js';
 import { FonoProfile } from './profile.js?v=38';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
-let identity,role,token,generation=0,visited='',published=null,preview=null,memoryProof=null;
+const sessionState=State.get('session');
+let identity,token,generation=0,visited='',published=null,preview=null,memoryProof=null;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
 function n(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
@@ -38,7 +40,7 @@ async function captureInvite(){
 }
 const captured=captureInvite();
 function showRole(val,keepDock=false){
- role=val;ui.profile.hidden=!val;FonoProfile?.setRole(val,keepDock);
+ ui.profile.hidden=!val;FonoProfile?.setRole(val,keepDock);
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
@@ -189,13 +191,13 @@ function renderInvites(data){
 }
 async function openPanel(){
  const gen=generation;
- if(!role)return;
+ if(!sessionState.role)return;
  if(document.getElementById('account-dialog').open)document.getElementById('account-dialog').close();
  ui.content.replaceChildren();
  if(!ui.dialog.open)ui.dialog.showModal();
  ui.status.textContent='Carregando administração…';
  try {
-  const data=await api('/admin/overview');if(gen!==generation||!role||!ui.dialog.open)return;
+  const data=await api('/admin/overview');if(gen!==generation||!sessionState.role||!ui.dialog.open)return;
   const grid=n('div','editor-grid');
   grid.append(metric('Contas cadastradas',data.summary.registered),metric('Acessaram hoje',data.summary.today_count),
    metric('Vieram por convite',data.summary.invited_count||0),metric('Novidades',data.releases.filter(x=>x.status==='new').length),metric('Publicadas',data.releases.filter(x=>x.status==='approved').length));
