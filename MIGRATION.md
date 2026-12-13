@@ -38,7 +38,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **04.01** Granularidade aninhada
 - [x] **04.02** Subscrições seletivas
 - [x] **04.03** Atualizações agrupadas
-- [ ] **04.04** Vincular componentes
+- [x] **04.04** Vincular componentes
 - [x] **04.05** Ciclo de vida das subscrições
 
 ## 05 — Componentização e Stable DOM
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 26/70. Produção não alterada.
+Total: 27/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -139,3 +139,5 @@ Total: 26/70. Produção não alterada.
 03.11: effective animation preference derived; one system motion observer; editor credential owner retained as private lifecycle guard; profile projection derived. Cache revision 40. State migration implementation closed; nested reactivity, alias isolation and runtime validation remain pending.
 
 04.01: nested path proxies, deletion and array length notifications; explicit raw identity comparison for shared story references. Alias isolation, shared-path notification semantics and runtime tests remain pending.
+
+04.04: profile and account subscribe to language; profile subscribes to catalog; removed DOM language observers and explicit catalog refresh. Initial binding implemented; remaining imperative rendering migration belongs to phase 05. Revision 41; runtime tests pending.
