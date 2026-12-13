@@ -1,5 +1,6 @@
+import { mountEditorView } from './components/editor-view.js?v=48';
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=47';
+import { FonoProfile } from './profile.js?v=48';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
@@ -191,22 +192,16 @@ function renderInvites(data){
  graph.append(diagram);el.append(graph,n('p','editor-caption','Até 12 cadastros recentes. A seta aponta da conta que indicou para a conta que chegou pelo convite.'));
  return el;
 }
+const editorView=mountEditorView({...ui,n,metric,renderDrafts,renderInvites,renderGraph,renderUsers});
 async function openPanel(){
  const gen=generation;
  if(!sessionState.role)return;
  if(document.getElementById('account-dialog').open)document.getElementById('account-dialog').close();
- ui.content.replaceChildren();
- if(!ui.dialog.open)ui.dialog.showModal();
- ui.status.textContent='Carregando administração…';
+ editorView.loading();
  try {
   const data=await api('/admin/overview');if(gen!==generation||!sessionState.role||!ui.dialog.open)return;
-  const grid=n('div','editor-grid');
-  grid.append(metric('Contas cadastradas',data.summary.registered),metric('Acessaram hoje',data.summary.today_count),
-   metric('Vieram por convite',data.summary.invited_count||0),metric('Novidades',data.releases.filter(x=>x.status==='new').length),metric('Publicadas',data.releases.filter(x=>x.status==='approved').length));
-  ui.content.replaceChildren(grid,...renderDrafts(data),renderInvites(data),renderGraph(data),...renderUsers(data));
-  ui.content.append(n('p','editor-caption','O painel reúne contas cadastradas, dias de acesso, cadastros confirmados por convite e o histórico de revisão das atividades. Os acessos são registrados desde a estreia do painel, no horário de Brasília. O uso apenas off-line não entra na contagem.'));
-  ui.status.textContent='';
- } catch(e){if(gen===generation){ui.content.replaceChildren();ui.status.textContent=e.message;}}
+  editorView.render(data);
+ } catch(e){if(gen===generation){editorView.error(e.message);}}
 }
 async function refreshRelease(){try{editorState.published=(await api('/public/release',undefined,true)).release?.payload||null;}catch{}return editorState.published;}
 ui.invite.addEventListener('click',async()=>{
