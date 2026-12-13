@@ -249,7 +249,9 @@ export const FonoProfile = (function () {
     select('stories',false); callbacks.resume?.(id);
     byId('back').focus({preventScroll:true});
   });
-  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
+  const subscriptions = State.scope();
+  subscriptions.subscribe('preferences','lang',()=>queueMicrotask(render));
+  subscriptions.subscribe('stories','catalog',()=>queueMicrotask(render));
   const onSystemMotionChange = ()=>{preferences.systemReducedMotion=motionMedia.matches;render();callbacks.motion?.();};
   if (motionMedia.addEventListener) motionMedia.addEventListener('change',onSystemMotionChange);
   else motionMedia.addListener?.(onSystemMotionChange);
@@ -275,7 +277,6 @@ export const FonoProfile = (function () {
       if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; }
       session.user=next; paint();
     },
-    refreshStories() { render(); },
     setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
     setDeckError() { navigation.deckError=true; paint(); },
     connect(next) { callbacks=next; },
