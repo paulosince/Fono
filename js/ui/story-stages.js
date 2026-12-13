@@ -9,9 +9,9 @@ var strings={
  en:{names:['Main idea','Find the clue','What can you infer?'],locked:'Locked step',done:'Complete',choose:'Tap the sentence that gives you a clue:',good:'Well done!',hint:'Hint: '},
  it:{names:["Idea principale","Trova l’indizio","Che cosa puoi capire?"],locked:'Fase bloccata',done:'Completata',choose:'Tocca la frase che contiene l’indizio:',good:'Ben fatto!',hint:'Suggerimento: '}
 };
-function t(x){return x?.[document.documentElement.lang]||x?.pt||x?.en||''}
+function t(x){return x?.[State.get('preferences').lang]||x?.pt||x?.en||''}
 function n(tag,cls,txt){var el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
-function lang(){return strings[document.documentElement.lang]||strings.en}
+function lang(){return strings[State.get('preferences').lang]||strings.en}
 function clear(){
  stageState.story=null;stageState.levels=null;stageState.open=stageState.unlocked=0;stageState.solved=[false,false,false];stageState.picker=[];
  heading.hidden=true;original.hidden=false;host.replaceChildren();
