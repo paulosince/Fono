@@ -36,16 +36,16 @@ async function captureInvite(){
  }catch{}
 }
 const captured=captureInvite();
-function showRole(val){
- role=val;ui.profile.hidden=!val;window.FonoProfile?.setRole(val);
+function showRole(val,keepDock=false){
+ role=val;ui.profile.hidden=!val;window.FonoProfile?.setRole(val,keepDock);
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
-function clear(){generation++;identity=undefined;token=undefined;const wasPreview=!!preview;preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)window.FonoEditor?.closeStoryPreview?.();showRole(null);}
+function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!preview;preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)window.FonoEditor?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
  const id=result?.data?.user?.id;
  if(!id){clear();return;}
- if(identity!==id){clear();identity=id;}
+ if(identity!==id){clear(!identity);identity=id;}
  const g=++generation;
  let jwt=authToken(result);
  try {

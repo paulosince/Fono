@@ -42,6 +42,8 @@
     }
   };
   const account = byId('account-surface'), dialog = byId('account-dialog'), host = byId('profile-account-host');
+  const dockHintKey = 'fonomundi.dock.seenUntil.v1';
+  let dockPending = root.classList.contains('profile-dock-boot');
   const motionKey = 'fonomundi.reducedMotion.v1', motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const words = {
     pt: {
@@ -166,7 +168,10 @@
   function layout() {
     const active = enabled(), onTabs = active && !storyOpen;
     root.classList.toggle('profile-preview-shell',active);
-    nav.hidden = !onTabs;
+    const pending = dockPending && !active && !storyOpen;
+    nav.hidden = !(onTabs || pending);
+    nav.inert = !onTabs;
+    nav.toggleAttribute('aria-busy',pending);
     nav.style.setProperty('--dock-index',String(order.indexOf(section)));
     for (const id of order) {
       const selected = onTabs && id===section;
@@ -241,8 +246,14 @@
   motionMedia.addEventListener?.('change',render);
   window.FonoProfile = {
     enabled, outsideDeck:()=>enabled()&&section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
-    setRole(next) {
+    setRole(next, keepPending=false) {
       role=next;
+      if (!keepPending) {
+        dockPending=false;
+        root.classList.remove('profile-dock-boot');
+        if (enabled()) write(dockHintKey,String(Date.now()+24*60*60*1000));
+        else { try { localStorage.removeItem(dockHintKey); } catch (_) {} }
+      }
       if (!enabled()) {cancelMovement(); section='stories';}
       paint(); callbacks.motion?.();
       if (enabled() && firstActivation) {

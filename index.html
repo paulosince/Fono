@@ -13,13 +13,22 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FonoMundi">
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preconnect" href="https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles-v12.css?v=26">
   <link rel="stylesheet" href="css/legal-v1.css">
   <link rel="stylesheet" href="css/editor-v1.css">
-  <link rel="stylesheet" href="css/profile-v1.css?v=33">
+  <link rel="stylesheet" href="css/profile-v1.css?v=34">
 </head>
 <body>
+  <script>
+    // This hint restores the generic dock only. It never grants access.
+    try {
+      if (Number(localStorage.getItem("fonomundi.dock.seenUntil.v1")) > Date.now())
+        document.documentElement.classList.add("profile-dock-boot");
+    } catch (_) {}
+  </script>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
     <div class="brand-splash-content">
       <img class="brand-icon" src="assets/icons/ruiva-512.png" width="512" height="512" alt="">
@@ -37,7 +46,7 @@
       var day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
       var key = "fonomundi.splash.lastDay.v2";
       try {
-        if (localStorage.getItem(key) === day) return;
+        if (document.documentElement.classList.contains("profile-dock-boot") || localStorage.getItem(key) === day) return;
         localStorage.setItem(key, day);
       } catch (_) { return; }
       splash.hidden = false;
@@ -193,7 +202,7 @@
     <a href="/terms/">Termos de Uso</a>
   </footer>
 
-  <nav id="profile-nav" class="profile-nav" aria-label="App navigation" hidden>
+  <nav id="profile-nav" class="profile-nav" aria-label="App navigation" hidden inert>
     <span class="nav-pill" aria-hidden="true"></span>
     <button type="button" id="nav-stories" aria-controls="deck-view" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6" width="13.5" height="15" rx="2.4"/><path d="M4 17V5a2 2 0 0 1 2-2h11M10 11h6m-6 4h4"/></svg><span class="nav-text">Compreender</span>
@@ -208,13 +217,17 @@
       <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-text">Profile</span>
     </button>
   </nav>
+  <script>
+    if (document.documentElement.classList.contains("profile-dock-boot"))
+      document.getElementById("profile-nav").hidden = false;
+  </script>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/profile-v1.js?v=32"></script>
-  <script src="js/editor-v1.js?v=30"></script>
+  <script src="js/profile-v1.js?v=34"></script>
+  <script src="js/editor-v1.js?v=34"></script>
   <script src="js/story-stages-v1.js"></script>
   <script src="js/app-v12.js?v=29"></script>
-  <script src="js/account-v1.js?v=28"></script>
+  <script src="js/account-v1.js?v=34"></script>
 </body>
 </html>
