@@ -44,7 +44,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 ## 05 — Componentização e Stable DOM
 
 - [x] **05.01** Contrato de componentes
-- [ ] **05.02** Header e idioma
+- [x] **05.02** Header e idioma
 - [ ] **05.03** TabBar
 - [ ] **05.04** Deck e cards
 - [ ] **05.05** Histórias e atividades
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 28/70. Produção não alterada.
+Total: 29/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -143,3 +143,5 @@ Total: 28/70. Produção não alterada.
 04.04: profile and account subscribe to language; profile subscribes to catalog; removed DOM language observers and explicit catalog refresh. Initial binding implemented; remaining imperative rendering migration belongs to phase 05. Revision 41; runtime tests pending.
 
 05.01: component lifecycle contract documented. 05.02 partial: language selector mounting extracted without markup changes; header and update lifecycle pending. Cache revision 42; no runtime validation yet.
+
+05.02: language selector owns stable nodes, update and disposal; header markup remains static and existing account module owns account controls. Runtime validation pending.
