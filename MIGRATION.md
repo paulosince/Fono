@@ -30,7 +30,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **03.07** Perfil e progresso
 - [x] **03.08** Editor
 - [x] **03.09** Preferências, idioma e acessibilidade
-- [ ] **03.10** Conectividade e sincronização
+- [x] **03.10** Conectividade e sincronização
 - [ ] **03.11** Eliminar duplicações e derivar estados
 
 ## 04 — Reatividade
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 22/70. Produção não alterada.
+Total: 23/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -129,3 +129,5 @@ Total: 22/70. Produção não alterada.
 03.08: editor release, preview and visit state migrated; credential and invitation proof remain private; runtime regression and invite status modeling pending.
 
 03.09: shared language, animation and reduced-motion preferences; existing DOM language projection and observers retained for compatibility; derived motion deduplication and browser regression pending.
+
+03.10: connectivity slice initialized and updated on online/offline/pageshow; sync status uninitialized and pending count unknown until phase 09. Module/cache revision aligned to 39; no new remote writes. Browser tests pending.
