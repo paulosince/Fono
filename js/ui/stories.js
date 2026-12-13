@@ -1,6 +1,7 @@
-import { FonoStages } from './story-stages.js?v=41';
-import { FonoEditor } from './editor.js?v=41';
-import { FonoProfile } from './profile.js?v=41';
+import { mountLanguageSelector } from './components/language-selector.js?v=42';
+import { FonoStages } from './story-stages.js?v=42';
+import { FonoEditor } from './editor.js?v=42';
+import { FonoProfile } from './profile.js?v=42';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
@@ -131,38 +132,7 @@ import { State } from '../core/state.js';
     }
   }
 
-  function renderLangButtons() {
-    var trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'lang-trigger';
-    trigger.setAttribute('aria-expanded', 'false');
-    trigger.setAttribute('aria-controls', 'language-options');
-    trigger.innerHTML = '<span class="flag-stack" aria-hidden="true"><img class="flag-rear" src="assets/flags/it.svg" alt=""><img class="flag-middle" src="assets/flags/gb.svg" alt=""><img class="flag-front" alt=""></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    var menu = document.createElement('div');
-    menu.id = 'language-options';
-    menu.className = 'language-options';
-    menu.hidden = true;
-    function toggle(open) { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); }
-    trigger.addEventListener('click', function () { toggle(menu.hidden); });
-    document.addEventListener('click', function (e) { if (!el.langs.contains(e.target)) toggle(false); });
-    el.langs.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { toggle(false); trigger.focus(); e.stopPropagation(); } });
-    el.langs.appendChild(trigger);
-    el.langs.appendChild(menu);
-    state.catalog.languages.forEach(function (lang) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'lang';
-      btn.dataset.lang = lang.code;
-      btn.title = lang.label;
-      btn.setAttribute('aria-label', lang.label);
-      var img = document.createElement('img');
-      img.src = lang.flag;
-      img.alt = '';
-      btn.appendChild(img);
-      btn.addEventListener('click', function () { setLang(lang.code); toggle(false); trigger.focus(); });
-      menu.appendChild(btn);
-    });
-  }
+  function renderLangButtons() { mountLanguageSelector(el.langs,state.catalog.languages,setLang); }
 
   // ---------- Deck ----------
 
