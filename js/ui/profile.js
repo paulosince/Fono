@@ -73,7 +73,7 @@ export const FonoProfile = (function () {
     }
   };
   const session = State.register('session', {user:null,role:null});
-  const profile = State.register('profile', {stories:[], firstActivation:true});
+  const profile = State.register('profile', {firstActivation:true});
   let callbacks = {}, avatarKey = null;
   let moving = null, queued = null;
   const progressState = State.register('progress', {records:Object.create(null)});
@@ -82,6 +82,10 @@ export const FonoProfile = (function () {
   function enabled() { return !!session.user && (session.role === 'author' || session.role === 'reviewer'); }
   const preferences = State.register('preferences', {lang:root.lang || 'en', animations:true, reducedMotion:read(motionKey)==='1', systemReducedMotion:motionMedia.matches});
   function reduced() { return preferences.reducedMotion; }
+  function profileStories() {
+    const catalog = State.get('stories')?.catalog;
+    return catalog ? catalog.stories.map(s=>({id:s.id,title:s.title[preferences.lang] || s.title[catalog.defaultLanguage]})) : [];
+  }
   function progressKey() { return 'fonomundi.deviceProgress.v1.' + session.user.id; }
   function progress() {
     const key = progressKey();
@@ -93,7 +97,7 @@ export const FonoProfile = (function () {
     return clean;
   }
   function record(id, solved) {
-    if (!enabled() || !profile.stories.some(s=>s.id===id)) return;
+    if (!enabled() || !profileStories().some(s=>s.id===id)) return;
     const state = progress(); state.last = id;
     if (solved && !state.solved.includes(id)) state.solved.push(id);
     write(progressKey(),JSON.stringify(state));
@@ -159,11 +163,11 @@ export const FonoProfile = (function () {
       fillAvatar(byId('profile-avatar')); fillAvatar(profileTab.querySelector('.nav-icon'));
     }
     const state = progress();
-    const n = profile.stories.filter(s=>state.solved.includes(s.id)).length;
-    text('profile-progress-count',n+' / '+profile.stories.length);
+    const n = profileStories().filter(s=>state.solved.includes(s.id)).length;
+    text('profile-progress-count',n+' / '+profileStories().length);
     const bar = byId('profile-progress-bar');
-    bar.max = profile.stories.length || 1; bar.value = n;
-    const last = profile.stories.find(s=>s.id===state.last), resume = byId('profile-resume');
+    bar.max = profileStories().length || 1; bar.value = n;
+    const last = profileStories().find(s=>s.id===state.last), resume = byId('profile-resume');
     resume.hidden = !last;
     resume.textContent = last ? l.resume+': '+last.title : '';
   }
@@ -269,7 +273,7 @@ export const FonoProfile = (function () {
       if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; }
       session.user=next; paint();
     },
-    setStories(next) { profile.stories=next; render(); },
+    refreshStories() { render(); },
     setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
     setDeckError() { navigation.deckError=true; paint(); },
     connect(next) { callbacks=next; },
