@@ -5,7 +5,7 @@
 .profile-preview-shell:not(.story-open) .topbar #account-button { visibility:hidden; }
 .profile-preview-shell #public-legal-links { display:none; }
 .profile-page-active #deck-view { display:none; }
-.profile-nav { position:fixed; z-index:45; left:50%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+.profile-nav { position:fixed; z-index:var(--layer-dock); left:50%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%);
   width:min(330px,calc(100% - 2rem)); padding:5px; display:grid; grid-template-columns:1fr 1fr; gap:4px;
   border:1px solid #dddacd; border-radius:31px; background:#fefdf9; box-shadow:0 5px 9px #243f2910,0 13px 36px #243f2915;
   -webkit-backdrop-filter:blur(20px) saturate(1.3); backdrop-filter:blur(20px) saturate(1.3); }
@@ -94,7 +94,7 @@
 }
 .profile-nav button[aria-current="page"] { background:transparent; }
 .profile-nav .nav-text { text-align:center; line-height:1.02; }
-.profile-nav button:focus-visible { z-index:1; }
+.profile-nav button:focus-visible { z-index:var(--layer-local-front); }
 .profile-nav:not([hidden]) { animation: profile-dock-arrive .16s ease-out; }
 @keyframes profile-dock-arrive {
   from { transform:translate(-50%,8px); opacity:.65; }
