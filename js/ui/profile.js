@@ -80,7 +80,7 @@ export const FonoProfile = (function () {
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
   function enabled() { return !!session.user && (session.role === 'author' || session.role === 'reviewer'); }
-  const preferences = State.register('preferences', {lang:root.lang || 'en', animations:true, reducedMotion:read(motionKey)==='1', systemReducedMotion:motionMedia.matches});
+  const preferences = State.register('preferences', {lang:root.lang || 'en', reducedMotion:read(motionKey)==='1', systemReducedMotion:motionMedia.matches});
   function reduced() { return preferences.reducedMotion; }
   function profileStories() {
     const catalog = State.get('stories')?.catalog;
@@ -250,7 +250,9 @@ export const FonoProfile = (function () {
     byId('back').focus({preventScroll:true});
   });
   new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
-  motionMedia.addEventListener?.('change',()=>{preferences.systemReducedMotion=motionMedia.matches;render();});
+  const onSystemMotionChange = ()=>{preferences.systemReducedMotion=motionMedia.matches;render();callbacks.motion?.();};
+  if (motionMedia.addEventListener) motionMedia.addEventListener('change',onSystemMotionChange);
+  else motionMedia.addListener?.(onSystemMotionChange);
   const apiExport = {
     enabled, outsideDeck:()=>enabled()&&navigation.section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next, keepPending=false) {
