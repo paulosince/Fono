@@ -1,0 +1,105 @@
+# Migração arquitetural
+
+Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não implica teste. Singleton criado, ainda não validado em navegador.
+
+## 01 — Preparação e segurança
+
+- [x] **01.01** Criar branch exclusiva
+- [x] **01.02** Preservar produção
+- [x] **01.03** Documentar contrato arquitetural
+- [ ] **01.04** Inventariar funcionalidades
+- [ ] **01.05** Registrar referência visual e comportamental
+
+## 02 — Modularização
+
+- [ ] **02.01** Consolidar diretórios
+- [ ] **02.02** Concluir ES Modules
+- [ ] **02.03** Eliminar globais desnecessários
+- [ ] **02.04** Dependências explícitas
+- [ ] **02.05** Eliminar ciclos
+- [ ] **02.06** Centralizar inicialização e ciclo de vida
+
+## 03 — State
+
+- [x] **03.01** Criar singleton
+- [ ] **03.02** Definir esquema completo
+- [ ] **03.03** Encapsular dados e mutações
+- [ ] **03.04** Autenticação e autorização
+- [ ] **03.05** Navegação
+- [ ] **03.06** Histórias e atividades
+- [ ] **03.07** Perfil e progresso
+- [ ] **03.08** Editor
+- [ ] **03.09** Preferências, idioma e acessibilidade
+- [ ] **03.10** Conectividade e sincronização
+- [ ] **03.11** Eliminar duplicações e derivar estados
+
+## 04 — Reatividade
+
+- [ ] **04.01** Granularidade aninhada
+- [ ] **04.02** Subscrições seletivas
+- [ ] **04.03** Atualizações agrupadas
+- [ ] **04.04** Vincular componentes
+- [ ] **04.05** Ciclo de vida das subscrições
+
+## 05 — Componentização e Stable DOM
+
+- [ ] **05.01** Contrato de componentes
+- [ ] **05.02** Header e idioma
+- [ ] **05.03** TabBar
+- [ ] **05.04** Deck e cards
+- [ ] **05.05** Histórias e atividades
+- [ ] **05.06** Respostas e feedback
+- [ ] **05.07** Perfil e preferências
+- [ ] **05.08** Autenticação e editor
+- [ ] **05.09** Preservar identidade, foco e scroll
+
+## 06 — Arquitetura espacial
+
+- [ ] **06.01** App Shell
+- [ ] **06.02** Camadas
+- [ ] **06.03** Gerenciamento espacial
+- [ ] **06.04** Separar navegação e transições
+- [ ] **06.05** CSS quando equivalente
+- [ ] **06.06** Preservar gestos e animações
+
+## 07 — CSS
+
+- [ ] **07.01** Inventariar propriedades
+- [ ] **07.02** Design tokens
+- [ ] **07.03** Separar estilos
+- [ ] **07.04** Eliminar redundâncias
+- [ ] **07.05** Eliminar paliativos sem mudar comportamento
+
+## 08 — Domínio e infraestrutura
+
+- [ ] **08.01** Isolar regras de negócio
+- [ ] **08.02** Centralizar APIs
+- [ ] **08.03** Isolar Neon Auth
+- [ ] **08.04** Erros e operações assíncronas
+- [ ] **08.05** Segurança e condições de corrida
+
+## 09 — PWA
+
+- [ ] **09.01** IndexedDB
+- [ ] **09.02** Esquema e versão
+- [ ] **09.03** Migrar dados elegíveis
+- [ ] **09.04** Hidratação
+- [ ] **09.05** Service Worker e Cache Storage
+- [ ] **09.06** Outbox
+- [ ] **09.07** Sincronização e conflitos
+- [ ] **09.08** Background Sync e fallback iOS
+- [ ] **09.09** Isolamento por usuário e consistência
+
+## 10 — Validação e publicação
+
+- [ ] **10.01** Testes unitários
+- [ ] **10.02** Regressão funcional
+- [ ] **10.03** Regressão visual
+- [ ] **10.04** Animações e gestos
+- [ ] **10.05** Auth e persistência
+- [ ] **10.06** Offline e sync
+- [ ] **10.07** Safari e PWA iOS
+- [ ] **10.08** Revisão e rollback
+- [ ] **10.09** Integrar e publicar
+
+Total: 4/70. Produção não alterada.
