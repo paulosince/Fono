@@ -22,7 +22,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 ## 03 — State
 
 - [x] **03.01** Criar singleton
-- [ ] **03.02** Definir esquema completo
+- [x] **03.02** Definir esquema completo
 - [ ] **03.03** Encapsular dados e mutações
 - [ ] **03.04** Autenticação e autorização
 - [ ] **03.05** Navegação
@@ -102,4 +102,4 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 5/70. Produção não alterada.
+Total: 6/70. Produção não alterada.
