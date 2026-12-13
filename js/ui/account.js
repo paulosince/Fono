@@ -1,6 +1,6 @@
 import { State } from '../core/state.js';
-import { FonoEditor } from './editor.js?v=41';
-import { FonoProfile } from './profile.js?v=41';
+import { FonoEditor } from './editor.js?v=42';
+import { FonoProfile } from './profile.js?v=42';
 (function(){
 'use strict';
 var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
