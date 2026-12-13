@@ -1,3 +1,4 @@
+import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -43,7 +44,7 @@ export const FonoProfile = (function () {
   };
   const account = byId('account-surface'), dialog = byId('account-dialog'), host = byId('profile-account-host');
   const dockHintKey = 'fonomundi.dock.seenUntil.v1';
-  let dockPending = root.classList.contains('profile-dock-boot');
+  const navigation = State.register('navigation', {dockPending:root.classList.contains('profile-dock-boot'),section:'stories',storyOpen:false,deckError:false});
   const motionKey = 'fonomundi.reducedMotion.v1', motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const words = {
     pt: {
@@ -71,7 +72,7 @@ export const FonoProfile = (function () {
       legal:'Privacy e condizioni', privacy:'Informativa sulla privacy', terms:'Condizioni d’uso'
     }
   };
-  let role = null, user = null, section = 'stories', storyOpen = false, deckError = false;
+  let role = null, user = null;
   let stories = [], callbacks = {}, avatarKey = null, firstActivation = true;
   let moving = null, queued = null;
   const sessionProgress = new Map();
@@ -166,15 +167,15 @@ export const FonoProfile = (function () {
   }
   const defaultIcon = profileTab.querySelector('svg').cloneNode(true);
   function layout() {
-    const active = enabled(), onTabs = active && !storyOpen;
+    const active = enabled(), onTabs = active && !navigation.storyOpen;
     root.classList.toggle('profile-preview-shell',active);
-    const pending = dockPending && !active && !storyOpen;
+    const pending = navigation.dockPending && !active && !navigation.storyOpen;
     nav.hidden = !(onTabs || pending);
     nav.inert = !onTabs;
     nav.toggleAttribute('aria-busy',pending);
-    nav.style.setProperty('--dock-index',String(order.indexOf(section)));
+    nav.style.setProperty('--dock-index',String(order.indexOf(navigation.section)));
     for (const id of order) {
-      const selected = onTabs && id===section;
+      const selected = onTabs && id===navigation.section;
       const exit = onTabs && moving?.from===id;
       if (selected) tabs[id].setAttribute('aria-current','page'); else tabs[id].removeAttribute('aria-current');
       // Deck hidden state is owned by the story engine; the tab host never overwrites it.
@@ -183,7 +184,7 @@ export const FonoProfile = (function () {
       panes[id].toggleAttribute('data-pane-out',!!exit);
       panes[id].inert = !!exit || (onTabs && !selected);
     }
-    byId('load-error').hidden = !deckError || (onTabs && section!=='stories');
+    byId('load-error').hidden = !navigation.deckError || (onTabs && navigation.section!=='stories');
     if (active && account.parentNode !== host) {
       if (dialog.open) dialog.close();
       const status = byId('account-status');
@@ -203,18 +204,18 @@ export const FonoProfile = (function () {
     dest?.focus({preventScroll:true});
   }
   function select(next, focus) {
-    if (!order.includes(next) || (next!=='stories' && (!enabled() || storyOpen))) return;
+    if (!order.includes(next) || (next!=='stories' && (!enabled() || navigation.storyOpen))) return;
     if (focus===false) {
-      cancelMovement(); section=next; paint();
+      cancelMovement(); navigation.section=next; paint();
       return;
     }
     if (moving) { queued=next; return; }
-    if (next===section) return;
-    const from=section, offset=window.scrollY, width=viewport.clientWidth;
+    if (next===navigation.section) return;
+    const from=navigation.section, offset=window.scrollY, width=viewport.clientWidth;
     const dir = Math.sign(order.indexOf(next)-order.indexOf(from));
-    const animate = enabled() && !storyOpen && width && !reduced() && !motionMedia.matches &&
-      typeof viewport.animate==='function' && !panes[from].hidden && !(next==='stories' && deckError);
-    section=next;
+    const animate = enabled() && !navigation.storyOpen && width && !reduced() && !motionMedia.matches &&
+      typeof viewport.animate==='function' && !panes[from].hidden && !(next==='stories' && navigation.deckError);
+    navigation.section=next;
     if (animate) moving={from,animations:[]};
     paint();
     window.scrollTo(0,0);
@@ -229,8 +230,8 @@ export const FonoProfile = (function () {
       if (moving!==transition) return;
       const nextQueued=queued;
       cancelMovement(); layout();
-      if (nextQueued && nextQueued!==section) select(nextQueued);
-      else focusPane(section);
+      if (nextQueued && nextQueued!==navigation.section) select(nextQueued);
+      else focusPane(navigation.section);
     });
   }
   for (const id of order) tabs[id].addEventListener('click',()=>select(id));
@@ -245,16 +246,16 @@ export const FonoProfile = (function () {
   new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
   motionMedia.addEventListener?.('change',render);
   const apiExport = {
-    enabled, outsideDeck:()=>enabled()&&section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
+    enabled, outsideDeck:()=>enabled()&&navigation.section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next, keepPending=false) {
       role=next;
       if (!keepPending) {
-        dockPending=false;
+        navigation.dockPending=false;
         root.classList.remove('profile-dock-boot');
         if (enabled()) write(dockHintKey,String(Date.now()+24*60*60*1000));
         else { try { localStorage.removeItem(dockHintKey); } catch (_) {} }
       }
-      if (!enabled()) {cancelMovement(); section='stories';}
+      if (!enabled()) {cancelMovement(); navigation.section='stories';}
       paint(); callbacks.motion?.();
       if (enabled() && firstActivation) {
         firstActivation=false;
@@ -262,12 +263,12 @@ export const FonoProfile = (function () {
       }
     },
     setUser(next) {
-      if (user && next?.id!==user.id) { cancelMovement(); role=null; section='stories'; }
+      if (user && next?.id!==user.id) { cancelMovement(); role=null; navigation.section='stories'; }
       user=next; paint();
     },
     setStories(next) { stories=next; render(); },
-    setStoryOpen(open) { storyOpen=open; if(open) {cancelMovement(); section='stories';} paint(); },
-    setDeckError() { deckError=true; paint(); },
+    setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
+    setDeckError() { navigation.deckError=true; paint(); },
     connect(next) { callbacks=next; },
     reducesMotion:()=>enabled() && reduced(),
     remember:id=>record(id,false), markSolved:id=>record(id,true)
