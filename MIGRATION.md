@@ -31,7 +31,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **03.08** Editor
 - [x] **03.09** Preferências, idioma e acessibilidade
 - [x] **03.10** Conectividade e sincronização
-- [ ] **03.11** Eliminar duplicações e derivar estados
+- [x] **03.11** Eliminar duplicações e derivar estados
 
 ## 04 — Reatividade
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 24/70. Produção não alterada.
+Total: 25/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -135,3 +135,5 @@ Total: 24/70. Produção não alterada.
 03.11 partial: profile story projection now derived from canonical catalog; motion and editor identity derivations still pending.
 
 03.03: read-only shared views and explicit cross-module field updates implemented; registration owner retains mutable handle. Raw input alias isolation and nested mutation notifications remain for 04.01; runtime tests pending.
+
+03.11: effective animation preference derived; one system motion observer; editor credential owner retained as private lifecycle guard; profile projection derived. Cache revision 40. State migration implementation closed; nested reactivity, alias isolation and runtime validation remain pending.
