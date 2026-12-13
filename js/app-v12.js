@@ -15,7 +15,7 @@
   var FLY_MS = 300;          // keep in sync with .deck-card.flying in the CSS
 
   var data = null;
-  var state = {
+  var state = window.FonoState.register('stories', {
     lang: 'en',
     animations: true,
     order: [],        // story indexes; order[0] is the top of the deck
@@ -24,7 +24,7 @@
     optionOrder: [],  // shuffled option ids for the current story
     wrong: [],        // option ids already answered wrong
     solved: false
-  };
+  });
 
   var el = {
     root: document.documentElement,
