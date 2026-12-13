@@ -20,8 +20,9 @@
   function subscribe(name, key, fn) {
     const path = name+'.'+key;
     if (!listeners.has(path)) listeners.set(path, new Set());
+    if (typeof fn !== 'function') throw new TypeError('Subscriber must be a function');
     const set = listeners.get(path);
     set.add(fn);
-    return () => set.delete(fn);
+    return () => { set.delete(fn); if (!set.size && listeners.get(path) === set) listeners.delete(path); };
   }
 export const State = Object.freeze({register, subscribe, get: name => slices[name]});
