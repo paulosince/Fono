@@ -199,7 +199,7 @@ async function openPanel(){
   grid.append(metric('Contas cadastradas',data.summary.registered),metric('Acessaram hoje',data.summary.today_count),
    metric('Vieram por convite',data.summary.invited_count||0),metric('Novidades',data.releases.filter(x=>x.status==='new').length),metric('Publicadas',data.releases.filter(x=>x.status==='approved').length));
   ui.content.replaceChildren(grid,...renderDrafts(data),renderInvites(data),renderGraph(data),...renderUsers(data));
-  ui.content.append(n('p','editor-caption','No FonoMundi não há viagens compartilhadas nem cotas individuais. O painel mostra os dados que existem: contas, acessos e alterações. O histórico começa nesta versão, não contabiliza uso exclusivamente off-line e considera o horário de Brasília.'));
+  ui.content.append(n('p','editor-caption','O painel reúne contas cadastradas, dias de acesso, cadastros confirmados por convite e o histórico de revisão das atividades. Os acessos são registrados desde a estreia do painel, no horário de Brasília. O uso apenas off-line não entra na contagem.'));
   ui.status.textContent='';
  } catch(e){if(gen===generation){ui.content.replaceChildren();ui.status.textContent=e.message;}}
 }
