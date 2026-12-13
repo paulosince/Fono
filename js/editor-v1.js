@@ -1,4 +1,5 @@
-(function(){
+import { FonoProfile } from './profile-v1.js?v=34';
+export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
@@ -37,11 +38,11 @@ async function captureInvite(){
 }
 const captured=captureInvite();
 function showRole(val,keepDock=false){
- role=val;ui.profile.hidden=!val;window.FonoProfile?.setRole(val,keepDock);
+ role=val;ui.profile.hidden=!val;FonoProfile?.setRole(val,keepDock);
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
-function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!preview;preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)window.FonoEditor?.closeStoryPreview?.();showRole(null,keepDock);}
+function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!preview;preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
  const id=result?.data?.user?.id;
  if(!id){clear();return;}
@@ -94,9 +95,9 @@ function renderDrafts(data){
    const detail=await api('/admin/releases/'+item.id),p=detail.payload;
    const chooser=n('div','editor-preview'),list=n('div','editor-preview-choices');
    chooser.append(n('strong',null,'Prévia privada: escolha uma história'));
-   Object.keys(p.stories).forEach(id=>list.append(controls(window.FonoEditor.storyTitle?.(id)||id,()=>{
-    window.FonoProfile?.showStories();
-    if(!window.FonoEditor.openStoryPreview?.(id,p))throw Error('Essa história não existe na versão atual.');
+   Object.keys(p.stories).forEach(id=>list.append(controls(apiExport.storyTitle?.(id)||id,()=>{
+    FonoProfile?.showStories();
+    if(!apiExport.openStoryPreview?.(id,p))throw Error('Essa história não existe na versão atual.');
     ui.dialog.close();document.getElementById('account-dialog')?.close();ui.status.textContent='';
    })));
    chooser.append(list);row.querySelector('.editor-preview')?.remove();row.append(chooser);
@@ -222,6 +223,7 @@ ui.invite.addEventListener('click',async()=>{
 });
 ui.profile.addEventListener('click',openPanel);
 document.getElementById('editor-close').addEventListener('click',()=>ui.dialog.close());
-window.FonoEditor={observeSession,clear,refreshRelease,getRelease:()=>preview||published,setPreview:p=>{preview=p;},isPreview:()=>!!preview};
+const apiExport = {observeSession,clear,refreshRelease,getRelease:()=>preview||published,setPreview:p=>{preview=p;},isPreview:()=>!!preview};
 void refreshRelease();
+return apiExport;
 })();
