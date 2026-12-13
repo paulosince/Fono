@@ -35,7 +35,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 
 ## 04 — Reatividade
 
-- [ ] **04.01** Granularidade aninhada
+- [x] **04.01** Granularidade aninhada
 - [x] **04.02** Subscrições seletivas
 - [x] **04.03** Atualizações agrupadas
 - [ ] **04.04** Vincular componentes
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 25/70. Produção não alterada.
+Total: 26/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -137,3 +137,5 @@ Total: 25/70. Produção não alterada.
 03.03: read-only shared views and explicit cross-module field updates implemented; registration owner retains mutable handle. Raw input alias isolation and nested mutation notifications remain for 04.01; runtime tests pending.
 
 03.11: effective animation preference derived; one system motion observer; editor credential owner retained as private lifecycle guard; profile projection derived. Cache revision 40. State migration implementation closed; nested reactivity, alias isolation and runtime validation remain pending.
+
+04.01: nested path proxies, deletion and array length notifications; explicit raw identity comparison for shared story references. Alias isolation, shared-path notification semantics and runtime tests remain pending.
