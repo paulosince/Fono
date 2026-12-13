@@ -26,7 +26,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **03.03** Encapsular dados e mutações
 - [ ] **03.04** Autenticação e autorização
 - [ ] **03.05** Navegação
-- [ ] **03.06** Histórias e atividades
+- [x] **03.06** Histórias e atividades
 - [ ] **03.07** Perfil e progresso
 - [ ] **03.08** Editor
 - [ ] **03.09** Preferências, idioma e acessibilidade
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 16/70. Produção não alterada.
+Total: 17/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -117,3 +117,5 @@ Total: 16/70. Produção não alterada.
 02.05–02.06: static import graph acyclic; single main.js entry point preserves evaluation order, module URL versions aligned with precache. Runtime verification pending; component lifecycle adoption tracked separately.
 
 02.01: main/core/ui directory separation implemented; legacy module copies removed; shell and import URLs aligned at revision 38. Domain and infrastructure extraction remain separate tasks.
+
+03.06: story catalog and activity stage fields migrated to singleton; nested observation, derived state deduplication and browser validation remain pending.
