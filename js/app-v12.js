@@ -412,6 +412,7 @@
 
     if (id === state.story.correctOptionId) {
       state.solved = true;
+      if (!window.FonoEditor?.isPreview()) window.FonoProfile?.markSolved(state.story.id);
       markCorrect(btn);
       var all = el.options.querySelectorAll('.option');
       for (var i = 0; i < all.length; i++) all[i].disabled = true;
@@ -510,6 +511,7 @@
     var animate = !fromHistory && state.animations && from.width > 0 && from.height > 0;
     var story = data.stories[index];
     state.story = story;
+    if (!window.FonoEditor?.isPreview()) window.FonoProfile?.remember(story.id);
     state.optionOrder = shuffle(story.options.map(function (o) { return o.id; }));
     state.wrong = [];
     state.solved = false;
@@ -519,6 +521,7 @@
     if (animate) el.root.classList.add('story-opening');
     el.deckView.hidden = true;
     el.storyView.hidden = false;
+    window.FonoProfile?.setStoryOpen(true);
 
     window.scrollTo(0, 0);
     if (animate) flipToStory(card, from);
@@ -565,6 +568,7 @@
     el.deckView.hidden = false;
 
     el.root.classList.remove('story-open');
+    window.FonoProfile?.setStoryOpen(false);
     window.scrollTo(0, 0);
     var top = cards[state.order[0]];
     if (top) top.focus({ preventScroll: true });
@@ -615,6 +619,7 @@
     try { localStorage.setItem(LANGUAGE_KEY, code); } catch (_) {}
     state.lang = code;
     renderUi();
+    updateProfileStories();
     updateDeckLabels();
     if (state.story) {
       finishStoryTransition();
@@ -629,6 +634,10 @@
       finishStoryTransition();
       clearConfetti();
     }
+  }
+
+  function updateProfileStories() {
+    if (data) window.FonoProfile?.setStories(data.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
   }
 
   // ---------- Confetti (JS creates pieces, CSS animates them) ----------
@@ -662,9 +671,10 @@
     data = json;
     state.lang = initialLanguage();
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    setAnimations(!(motion && motion.matches));
+    function updateMotion() { setAnimations(!(motion && motion.matches) && !window.FonoProfile?.reducesMotion()); }
+    updateMotion();
     if (motion) {
-      var onMotionChange = function (event) { setAnimations(!event.matches); };
+      var onMotionChange = updateMotion;
       if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
       else if (motion.addListener) motion.addListener(onMotionChange);
     }
@@ -672,11 +682,22 @@
     renderLangButtons();
     renderUi();
     buildDeck();
+    updateProfileStories();
+    window.FonoProfile?.connect({
+      language: setLang, motion: updateMotion,
+      resume: function (id) {
+        var index = data.stories.findIndex(function (s) { return s.id === id; });
+        if (index < 0 || state.story || state.busy) return;
+        try { history.pushState({ fonomundiStory: index }, '', location.href); } catch (_) {}
+        openStory(index, true);
+      }
+    });
 
     el.back.addEventListener('click', closeStory);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('popstate', function (event) {
       historyClosing = false;
+      window.FonoProfile?.showStories(false);
       var index = storyHistoryIndex(event.state);
       if (index === -1) {
         showDeck();
@@ -697,6 +718,7 @@
         if (e.key === 'Escape') closeStory();
         return;
       }
+      if (window.FonoProfile?.inProfile() || e.defaultPrevented || e.target.closest?.('dialog, input, select, textarea, [contenteditable]')) return;
       if (e.key === 'ArrowRight') goNext();
       else if (e.key === 'ArrowLeft') goPrevious();
     });
@@ -712,6 +734,7 @@
       console.error(err);
       el.deckView.hidden = true;
       el.loadError.hidden = false;
+      window.FonoProfile?.setDeckError();
     });
 
   if ('serviceWorker' in navigator) {

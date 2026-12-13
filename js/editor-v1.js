@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
-const ui={entry:document.getElementById('editor-home'),profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
+const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
 let identity,role,token,generation=0,visited='',published=null,preview=null,memoryProof=null;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
@@ -37,7 +37,7 @@ async function captureInvite(){
 }
 const captured=captureInvite();
 function showRole(val){
- role=val;ui.entry.hidden=ui.profile.hidden=!val;
+ role=val;ui.profile.hidden=!val;window.FonoProfile?.setRole(val);
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
@@ -50,7 +50,8 @@ async function observeSession(result,client){
  let jwt=authToken(result);
  try {
   if(!jwt&&typeof client.token==='function'){const raw=await client.token();jwt=raw?.data?.token;}
-  if(g!==generation||!jwt)return;
+  if(g!==generation)return;
+  if(!jwt){clear();return;}
   token=jwt;
   ui.invite.hidden=result.data.user.emailVerified!==true;
   const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',dateStyle:'short'}).format(new Date());
@@ -94,6 +95,7 @@ function renderDrafts(data){
    const chooser=n('div','editor-preview'),list=n('div','editor-preview-choices');
    chooser.append(n('strong',null,'Prévia privada: escolha uma história'));
    Object.keys(p.stories).forEach(id=>list.append(controls(window.FonoEditor.storyTitle?.(id)||id,()=>{
+    window.FonoProfile?.showStories();
     if(!window.FonoEditor.openStoryPreview?.(id,p))throw Error('Essa história não existe na versão atual.');
     ui.dialog.close();document.getElementById('account-dialog')?.close();ui.status.textContent='';
    })));
@@ -188,6 +190,7 @@ async function openPanel(){
  const gen=generation;
  if(!role)return;
  if(document.getElementById('account-dialog').open)document.getElementById('account-dialog').close();
+ ui.content.replaceChildren();
  if(!ui.dialog.open)ui.dialog.showModal();
  ui.status.textContent='Carregando administração…';
  try {
@@ -217,7 +220,7 @@ ui.invite.addEventListener('click',async()=>{
   input.focus();input.select();
  }catch(e){if(g===generation)ui.inviteBox.textContent=e.message;}finally{ui.invite.disabled=false;}
 });
-ui.entry.addEventListener('click',openPanel);ui.profile.addEventListener('click',openPanel);
+ui.profile.addEventListener('click',openPanel);
 document.getElementById('editor-close').addEventListener('click',()=>ui.dialog.close());
 window.FonoEditor={observeSession,clear,refreshRelease,getRelease:()=>preview||published,setPreview:p=>{preview=p;},isPreview:()=>!!preview};
 void refreshRelease();

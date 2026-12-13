@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/styles-v12.css?v=26">
   <link rel="stylesheet" href="css/legal-v1.css">
   <link rel="stylesheet" href="css/editor-v1.css">
+  <link rel="stylesheet" href="css/profile-v1.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -56,6 +57,7 @@
 
   <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
     <button type="button" class="account-close" id="account-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="account-surface">
     <img class="brand-icon" src="assets/icons/ruiva-192.png" alt="">
     <div class="wordmark"><span>fono</span><span class="wordmark-accent">mundi</span></div>
     <h2 id="account-title">Your account</h2>
@@ -63,9 +65,9 @@
     <div class="account-divider"><span id="account-or">or</span></div><form id="account-email"><input type="email" name="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><button type="submit">Send sign-in link</button></form>
     <button type="button" id="editor-invite" class="editor-button" hidden>Meu link de convite</button>
     <div id="editor-invite-box"></div>
-    <button type="button" id="editor-profile" class="editor-button" hidden>Administração</button>
     <button type="button" id="account-logout" hidden>Sign out</button>
     <p id="account-status" role="status"></p>
+    </div>
   </dialog>
   <dialog id="editor-dialog" class="editor-dialog" aria-labelledby="editor-title-heading">
     <header class="editor-header"><h2 id="editor-title-heading">Administração</h2><button type="button" id="editor-close" class="editor-button">Fechar</button></header>
@@ -82,7 +84,6 @@
         <img class="deck-hint-gesture" src="assets/icons/deslizar-cards.svg" width="44" height="37" alt="" aria-hidden="true">
         <span data-ui="deckHint"></span>
       </p>
-      <button type="button" id="editor-home" class="editor-button" hidden>Administração</button>
     </section>
 
     <section id="story-view" class="view story-view" hidden>
@@ -110,6 +111,43 @@
       </article>
     </section>
 
+    <section id="profile-view" class="profile-view view" aria-labelledby="profile-title" hidden>
+      <header class="profile-heading">
+        <p id="profile-eyebrow">FonoMundi · Preview</p>
+        <h1 id="profile-title" tabindex="-1">Profile</h1>
+      </header>
+      <div class="profile-card profile-identity">
+        <div id="profile-avatar" aria-hidden="true"></div>
+        <div><strong id="profile-name"></strong><span id="profile-email"></span></div>
+      </div>
+      <button type="button" id="editor-profile" class="profile-admin profile-card" hidden>Administração</button>
+      <section class="profile-group" aria-labelledby="profile-progress-title">
+        <h2 id="profile-progress-title">My progress</h2>
+        <div class="profile-card profile-progress">
+          <strong id="profile-progress-count"></strong>
+          <span id="profile-progress-caption"></span>
+          <progress id="profile-progress-bar" value="0" max="1" aria-labelledby="profile-progress-caption"></progress>
+          <button id="profile-resume" class="profile-action" type="button" hidden></button>
+          <small id="profile-progress-note"></small>
+        </div>
+      </section>
+      <section class="profile-group" aria-labelledby="profile-prefs-title">
+        <h2 id="profile-prefs-title">Preferences</h2>
+        <div class="profile-card profile-rows">
+          <label class="profile-row"><span id="profile-lang-label">Language</span><select id="profile-language"><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+          <label class="profile-row"><span id="profile-motion-label">Reduce motion</span><input type="checkbox" id="profile-motion" role="switch"></label>
+          <p class="profile-note" id="profile-motion-note"></p>
+        </div>
+      </section>
+      <section class="profile-group" aria-labelledby="profile-account-title">
+        <h2 id="profile-account-title">Account</h2>
+        <div class="profile-card profile-rows">
+          <div class="profile-row" id="profile-created-row" hidden><span id="profile-created-label"></span><time id="profile-created"></time></div>
+          <div class="profile-row" id="profile-verified-row"><span id="profile-verified"></span></div>
+          <div id="profile-account-host"></div>
+        </div>
+      </section>
+    </section>
     <p class="load-error" id="load-error" hidden>Could not load stories.</p>
   </main>
 
@@ -118,11 +156,21 @@
     <a href="/terms/">Termos de Uso</a>
   </footer>
 
+  <nav id="profile-nav" class="profile-nav" aria-label="App navigation" hidden>
+    <button type="button" id="nav-stories" aria-controls="deck-view" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6" width="13.5" height="15" rx="2.4"/><path d="M4 17V5a2 2 0 0 1 2-2h11M10 11h6m-6 4h4"/></svg><span>Stories</span>
+    </button>
+    <button type="button" id="nav-profile" aria-controls="profile-view">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-text">Profile</span>
+    </button>
+  </nav>
+
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/editor-v1.js"></script>
+  <script src="js/profile-v1.js"></script>
+  <script src="js/editor-v1.js?v=28"></script>
   <script src="js/story-stages-v1.js"></script>
-  <script src="js/app-v12.js?v=27"></script>
-  <script src="js/account-v1.js?v=27"></script>
+  <script src="js/app-v12.js?v=28"></script>
+  <script src="js/account-v1.js?v=28"></script>
 </body>
 </html>
