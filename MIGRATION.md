@@ -12,7 +12,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 
 ## 02 — Modularização
 
-- [ ] **02.01** Consolidar diretórios
+- [x] **02.01** Consolidar diretórios
 - [x] **02.02** Concluir ES Modules
 - [x] **02.03** Eliminar globais desnecessários
 - [x] **02.04** Dependências explícitas
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 15/70. Produção não alterada.
+Total: 16/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -115,3 +115,5 @@ Total: 15/70. Produção não alterada.
 02.02–02.04: five main scripts use ES module interfaces and explicit imports; browser regression and cache version alignment pending.
 
 02.05–02.06: static import graph acyclic; single main.js entry point preserves evaluation order, module URL versions aligned with precache. Runtime verification pending; component lifecycle adoption tracked separately.
+
+02.01: main/core/ui directory separation implemented; legacy module copies removed; shell and import URLs aligned at revision 38. Domain and infrastructure extraction remain separate tasks.
