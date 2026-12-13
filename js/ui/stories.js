@@ -641,7 +641,7 @@ import { State } from '../core/state.js';
   }
 
   function updateProfileStories() {
-    if (state.catalog) FonoProfile?.setStories(state.catalog.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
+    if (state.catalog) FonoProfile?.refreshStories();
   }
 
   // ---------- Confetti (JS creates pieces, CSS animates them) ----------
