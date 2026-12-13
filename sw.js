@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-refactor-v37';
+var CACHE_VERSION = 'fono-refactor-v38';
 
 var APP_SHELL = [
   './',
@@ -9,13 +9,13 @@ var APP_SHELL = [
   'css/legal-v1.css',
   'css/styles-v12.css?v=26',
   'js/core/state.js',
-  'js/main.js?v=37',
-  'js/app-v12.js?v=37',
-  'js/account-v1.js?v=37',
-  'js/editor-v1.js?v=37',
-  'js/profile-v1.js?v=37',
+  'js/main.js?v=38',
+  'js/ui/stories.js?v=38',
+  'js/ui/account.js?v=38',
+  'js/ui/editor.js?v=38',
+  'js/ui/profile.js?v=38',
   'css/profile-v1.css?v=34',
-  'js/story-stages-v1.js?v=37',
+  'js/ui/story-stages.js?v=38',
   'css/editor-v1.css',
   'data/stories.json?v=7',
   'manifest.webmanifest?v=13',
@@ -58,7 +58,7 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith(
     caches.open(CACHE_VERSION).then(function (cache) {
-      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/(?:app-v12|account-v1)\.js)$/.test(new URL(req.url).pathname)) {
+      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/(?:ui\/stories|ui\/account)\.js)$/.test(new URL(req.url).pathname)) {
         return fetch(req, { cache: 'no-store' }).then(function (res) {
           if (res && res.ok) cache.put(req, res.clone());
           return res;
