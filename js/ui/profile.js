@@ -1,6 +1,6 @@
-import { mountAppShell } from './components/app-shell.js?v=50';
-import { mountProfileView } from './components/profile-view.js?v=50';
-import { mountTabBar } from './components/tab-bar.js?v=50';
+import { mountAppShell } from './components/app-shell.js?v=52';
+import { mountProfileView } from './components/profile-view.js?v=52';
+import { mountTabBar } from './components/tab-bar.js?v=52';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
