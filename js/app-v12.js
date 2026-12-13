@@ -718,7 +718,7 @@
         if (e.key === 'Escape') closeStory();
         return;
       }
-      if (window.FonoProfile?.inProfile() || e.defaultPrevented || e.target.closest?.('dialog, input, select, textarea, [contenteditable]')) return;
+      if (window.FonoProfile?.outsideDeck() || e.defaultPrevented || e.target.closest?.('dialog, input, select, textarea, [contenteditable]')) return;
       if (e.key === 'ArrowRight') goNext();
       else if (e.key === 'ArrowLeft') goPrevious();
     });

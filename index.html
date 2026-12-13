@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/styles-v12.css?v=26">
   <link rel="stylesheet" href="css/legal-v1.css">
   <link rel="stylesheet" href="css/editor-v1.css">
-  <link rel="stylesheet" href="css/profile-v1.css">
+  <link rel="stylesheet" href="css/profile-v1.css?v=29">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -75,7 +75,8 @@
     <div id="editor-content"></div>
   </dialog>
   <main id="main">
-    <section id="deck-view" class="view deck-view">
+    <div id="tab-viewport">
+    <section id="deck-view" tabindex="-1" class="view deck-view">
       <div class="deck-area">
         <div class="deck" id="deck"></div>
       </div>
@@ -86,29 +87,32 @@
       </p>
     </section>
 
-    <section id="story-view" class="view story-view" hidden>
-      <div class="story-nav">
-        <button type="button" class="story-back" id="back">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
-        </button>
-        <h1 id="story-title"></h1>
-      </div>
-      <figure class="story-hero">
-        <img id="story-image" alt="">
-      </figure>
-      <article class="story-sheet">
-        <div class="story-reading">
-          <p class="story-text" id="story-text"></p>
-          <p class="story-preview-label" id="story-preview-label" hidden>Prévia privada</p>
-          <h2 class="story-stage-heading" id="story-idea-heading" hidden></h2>
-          <div id="story-idea-body">
-            <h2 class="question-pill" data-ui="question"></h2>
-            <div class="options" id="options"></div>
-            <p class="feedback" id="feedback" aria-live="polite"></p>
-          </div>
-          <div id="story-stages"></div>
-        </div>
-      </article>
+    <section id="express-view" class="placeholder-pane view" aria-labelledby="express-title" hidden>
+      <header class="placeholder-intro">
+        <div class="placeholder-illustration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l-1 4 5-3h9a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 1 2Zm3-8h8m-8 4h6"/></svg></div>
+        <p class="placeholder-kicker" data-tab-copy="soon">Em breve</p>
+        <h1 id="express-title" tabindex="-1" data-tab-copy="express">Expressar</h1>
+        <p class="placeholder-description" data-tab-copy="expressIntro"></p>
+      </header>
+      <ul class="placeholder-list">
+        <li><span class="placeholder-num" aria-hidden="true">01</span><div><strong data-tab-copy="express0">Descrever</strong><p data-tab-copy="express0desc">O que você percebe nesta cena?</p></div></li>
+        <li><span class="placeholder-num" aria-hidden="true">02</span><div><strong data-tab-copy="express1">Recontar</strong><p data-tab-copy="express1desc">Conte o que aconteceu do seu jeito.</p></div></li>
+        <li><span class="placeholder-num" aria-hidden="true">03</span><div><strong data-tab-copy="express2">Explicar</strong><p data-tab-copy="express2desc">Mostre como ou por que algo aconteceu.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="between-view" class="placeholder-pane view" aria-labelledby="between-title" hidden>
+      <header class="placeholder-intro">
+        <div class="placeholder-illustration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11H5c0-3 1.5-5 4-6m-1 6v5H4v-5m13 0h-3c0-3 1.5-5 4-6m-1 6v5h-4v-5m6 8h2m-1-1v2"/></svg></div>
+        <p class="placeholder-kicker" data-tab-copy="soon">Em breve</p>
+        <h1 id="between-title" tabindex="-1" data-tab-copy="between">Entrelinhas</h1>
+        <p class="placeholder-description" data-tab-copy="betweenIntro"></p>
+      </header>
+      <ul class="placeholder-list">
+        <li><span class="placeholder-num" aria-hidden="true">01</span><div><strong data-tab-copy="between0">Duplo sentido</strong><p data-tab-copy="between0desc">A mesma palavra pode mudar de sentido.</p></div></li>
+        <li><span class="placeholder-num" aria-hidden="true">02</span><div><strong data-tab-copy="between1">Expressões</strong><p data-tab-copy="between1desc">O que a frase quer dizer sem ser ao pé da letra?</p></div></li>
+        <li><span class="placeholder-num" aria-hidden="true">03</span><div><strong data-tab-copy="between2">Ironia</strong><p data-tab-copy="between2desc">O que o contexto e o tom mudam?</p></div></li>
+      </ul>
     </section>
 
     <section id="profile-view" class="profile-view view" aria-labelledby="profile-title" hidden>
@@ -148,6 +152,32 @@
         </div>
       </section>
     </section>
+    </div>
+    <section id="story-view" class="view story-view" hidden>
+      <div class="story-nav">
+        <button type="button" class="story-back" id="back">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <h1 id="story-title"></h1>
+      </div>
+      <figure class="story-hero">
+        <img id="story-image" alt="">
+      </figure>
+      <article class="story-sheet">
+        <div class="story-reading">
+          <p class="story-text" id="story-text"></p>
+          <p class="story-preview-label" id="story-preview-label" hidden>Prévia privada</p>
+          <h2 class="story-stage-heading" id="story-idea-heading" hidden></h2>
+          <div id="story-idea-body">
+            <h2 class="question-pill" data-ui="question"></h2>
+            <div class="options" id="options"></div>
+            <p class="feedback" id="feedback" aria-live="polite"></p>
+          </div>
+          <div id="story-stages"></div>
+        </div>
+      </article>
+    </section>
+
     <p class="load-error" id="load-error" hidden>Could not load stories.</p>
   </main>
 
@@ -157,20 +187,27 @@
   </footer>
 
   <nav id="profile-nav" class="profile-nav" aria-label="App navigation" hidden>
+    <span class="nav-pill" aria-hidden="true"></span>
     <button type="button" id="nav-stories" aria-controls="deck-view" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6" width="13.5" height="15" rx="2.4"/><path d="M4 17V5a2 2 0 0 1 2-2h11M10 11h6m-6 4h4"/></svg><span>Stories</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6" width="13.5" height="15" rx="2.4"/><path d="M4 17V5a2 2 0 0 1 2-2h11M10 11h6m-6 4h4"/></svg><span class="nav-text">Compreender</span>
+    </button>
+    <button type="button" id="nav-express" aria-controls="express-view">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l-1 4 5-3h9a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 1 2Zm3-8h8m-8 4h6"/></svg><span class="nav-text">Expressar</span>
+    </button>
+    <button type="button" id="nav-between" aria-controls="between-view">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11H5c0-3 1.5-5 4-6m-1 6v5H4v-5m13 0h-3c0-3 1.5-5 4-6m-1 6v5h-4v-5m6 8h2m-1-1v2"/></svg><span class="nav-text">Entrelinhas</span>
     </button>
     <button type="button" id="nav-profile" aria-controls="profile-view">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-text">Profile</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-text">Profile</span>
     </button>
   </nav>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/profile-v1.js"></script>
+  <script src="js/profile-v1.js?v=29"></script>
   <script src="js/editor-v1.js?v=28"></script>
   <script src="js/story-stages-v1.js"></script>
-  <script src="js/app-v12.js?v=28"></script>
+  <script src="js/app-v12.js?v=29"></script>
   <script src="js/account-v1.js?v=28"></script>
 </body>
 </html>

@@ -1,27 +1,65 @@
 (function () {
   'use strict';
   const byId = id => document.getElementById(id);
-  const root = document.documentElement, nav = byId('profile-nav'), page = byId('profile-view');
-  const storiesTab = byId('nav-stories'), profileTab = byId('nav-profile');
+  const root = document.documentElement, nav = byId('profile-nav'), viewport = byId('tab-viewport');
+  const profileTab = byId('nav-profile');
+  const order = ['stories','express','between','profile'];
+  const tabs = Object.fromEntries(order.map(id => [id,byId('nav-'+id)]));
+  const panes = Object.fromEntries(order.map(id => [id,byId(id==='stories'?'deck-view':id+'-view')]));
+  const copy = {
+    pt: {
+      stories:'Compreender', express:'Expressar', between:'Entrelinhas', soon:'Em breve',
+      expressIntro:'Dê forma às suas ideias. Aqui você vai descrever, recontar e explicar do seu jeito.',
+      express0:'Descrever', express0desc:'O que você percebe nesta cena?',
+      express1:'Recontar', express1desc:'Conte o que aconteceu do seu jeito.',
+      express2:'Explicar', express2desc:'Mostre como ou por que algo aconteceu.',
+      betweenIntro:'As mesmas palavras nem sempre dizem a mesma coisa. Aqui, o contexto dá a pista.',
+      between0:'Duplo sentido', between0desc:'A mesma palavra pode mudar de sentido.',
+      between1:'Expressões', between1desc:'O que a frase quer dizer sem ser ao pé da letra?',
+      between2:'Ironia', between2desc:'O que o contexto e o tom mudam?'
+    },
+    en: {
+      stories:'Understand', express:'Express', between:'Between the lines', soon:'Coming soon',
+      expressIntro:'Give shape to your ideas. Describe, retell, and explain in your own way.',
+      express0:'Describe', express0desc:'What do you notice in this scene?',
+      express1:'Retell', express1desc:'Tell what happened in your own way.',
+      express2:'Explain', express2desc:'Show how or why something happened.',
+      betweenIntro:'The same words don’t always mean the same thing. Context gives you a clue.',
+      between0:'Double meanings', between0desc:'One word can mean different things.',
+      between1:'Expressions', between1desc:'What does the phrase mean beyond the literal words?',
+      between2:'Irony', between2desc:'What do the context and tone change?'
+    },
+    it: {
+      stories:'Comprendere', express:'Esprimere', between:'Tra le righe', soon:'In arrivo',
+      expressIntro:'Dai forma alle tue idee: descrivi, racconta e spiega a modo tuo.',
+      express0:'Descrivere', express0desc:'Che cosa noti in questa scena?',
+      express1:'Raccontare', express1desc:'Racconta a modo tuo che cosa è successo.',
+      express2:'Spiegare', express2desc:'Mostra come o perché è successo qualcosa.',
+      betweenIntro:'Le stesse parole non hanno sempre lo stesso significato. Il contesto ti dà un indizio.',
+      between0:'Doppio senso', between0desc:'La stessa parola può avere significati diversi.',
+      between1:'Espressioni', between1desc:'Che cosa vuol dire la frase, al di là delle parole?',
+      between2:'Ironia', between2desc:'Che cosa cambia con il contesto e il tono?'
+    }
+  };
   const account = byId('account-surface'), dialog = byId('account-dialog'), host = byId('profile-account-host');
   const motionKey = 'fonomundi.reducedMotion.v1', motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const words = {
     pt: {
-      nav:'Navegação do FonoMundi', stories:'Histórias', profile:'Perfil', preview:'FonoMundi · Prévia privada',
+      nav:'Navegação do FonoMundi', profile:'Perfil', preview:'FonoMundi · Prévia privada',
       progress:'Meu progresso', progressNote:'Só neste aparelho. Não salvamos suas respostas nem enviamos seu progresso.',
       completed:'Histórias em que você acertou a ideia principal', resume:'Reabrir', prefs:'Preferências', language:'Idioma',
       motion:'Reduzir movimento', system:'A preferência do aparelho já reduz as animações.', account:'Conta',
       created:'Conta criada em', verified:'E-mail confirmado', unverified:'E-mail ainda não confirmado', admin:'Administração', invite:'Meu link de convite'
     },
     en: {
-      nav:'FonoMundi navigation', stories:'Stories', profile:'Profile', preview:'FonoMundi · Private preview',
+      nav:'FonoMundi navigation', profile:'Profile', preview:'FonoMundi · Private preview',
       progress:'My progress', progressNote:'Only on this device. We don’t save your answers or send your progress.',
       completed:'Stories where you found the main idea', resume:'Reopen', prefs:'Preferences', language:'Language',
       motion:'Reduce motion', system:'Your device already reduces animations.', account:'Account',
       created:'Account created on', verified:'Email verified', unverified:'Email not verified yet', admin:'Administration', invite:'My invite link'
     },
     it: {
-      nav:'Navigazione FonoMundi', stories:'Storie', profile:'Profilo', preview:'FonoMundi · Anteprima privata',
+      nav:'Navigazione FonoMundi', profile:'Profilo', preview:'FonoMundi · Anteprima privata',
       progress:'I miei progressi', progressNote:'Solo su questo dispositivo. Le tue risposte non vengono salvate e i progressi non vengono inviati.',
       completed:'Storie in cui hai trovato l’idea principale', resume:'Riapri', prefs:'Preferenze', language:'Lingua',
       motion:'Riduci movimento', system:'Il dispositivo riduce già le animazioni.', account:'Account',
@@ -30,6 +68,7 @@
   };
   let role = null, user = null, section = 'stories', storyOpen = false, deckError = false;
   let stories = [], callbacks = {}, avatarKey = null, firstActivation = true;
+  let moving = null, queued = null;
   const sessionProgress = new Map();
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
@@ -70,8 +109,9 @@
   function render() {
     const lang = root.lang, l = words[lang] || words.en;
     nav.setAttribute('aria-label',l.nav);
-    storiesTab.querySelector('span').textContent = l.stories;
-    profileTab.querySelector('.nav-text').textContent = l.profile;
+    const c = copy[lang] || copy.en;
+    for (const id of order) tabs[id].querySelector('.nav-text').textContent = id==='profile'?l.profile:c[id];
+    viewport.querySelectorAll('[data-tab-copy]').forEach(el => { el.textContent = c[el.dataset.tabCopy]; });
     for (const [id,key] of [
       ['eyebrow','preview'],['title','profile'],['progress-title','progress'],
       ['progress-note','progressNote'],['progress-caption','completed'],
@@ -119,33 +159,72 @@
     resume.textContent = last ? l.resume+': '+last.title : '';
   }
   const defaultIcon = profileTab.querySelector('svg').cloneNode(true);
-  function paint() {
-    const active = enabled(), onProfile = active && section === 'profile' && !storyOpen;
+  function layout() {
+    const active = enabled(), onTabs = active && !storyOpen;
     root.classList.toggle('profile-preview-shell',active);
-    root.classList.toggle('profile-page-active',onProfile);
-    nav.hidden = !active || storyOpen;
-    page.hidden = !onProfile;
-    storiesTab.toggleAttribute('aria-current',!onProfile);
-    if (!onProfile) storiesTab.setAttribute('aria-current','page');
-    profileTab.toggleAttribute('aria-current',onProfile);
-    if (onProfile) profileTab.setAttribute('aria-current','page');
-    byId('load-error').hidden = !deckError || onProfile;
-    if (active && account.parentNode !== host) { if (dialog.open) dialog.close(); host.append(account); }
+    nav.hidden = !onTabs;
+    nav.style.setProperty('--dock-index',String(order.indexOf(section)));
+    for (const id of order) {
+      const selected = onTabs && id===section;
+      const exit = onTabs && moving?.from===id;
+      if (selected) tabs[id].setAttribute('aria-current','page'); else tabs[id].removeAttribute('aria-current');
+      // Deck hidden state is owned by the story engine; the tab host never overwrites it.
+      if (id !== 'stories') panes[id].hidden = !selected && !exit;
+      panes[id].toggleAttribute('data-pane-hidden',onTabs && !selected && !exit);
+      panes[id].toggleAttribute('data-pane-out',!!exit);
+      panes[id].inert = !!exit || (onTabs && !selected);
+    }
+    byId('load-error').hidden = !deckError || (onTabs && section!=='stories');
+    if (active && account.parentNode !== host) {
+      if (dialog.open) dialog.close();
+      const status = byId('account-status');
+      if (status.textContent === (user.email || user.name)) status.textContent = '';
+      host.append(account);
+    }
     if (!active && account.parentNode !== dialog) dialog.append(account);
-    render();
+  }
+  function paint() { layout(); render(); }
+  function cancelMovement() {
+    const prev = moving;
+    moving = queued = null;
+    prev?.animations.forEach(a=>a.cancel());
+  }
+  function focusPane(id) {
+    const dest = id==='stories' ? panes.stories : byId(id+'-title');
+    dest?.focus({preventScroll:true});
   }
   function select(next, focus) {
-    if (next === 'profile' && (!enabled() || storyOpen)) return;
-    if (section === next) return;
-    section = next;
-    paint();
-    if (focus !== false) {
-      window.scrollTo(0,0);
-      if (section==='profile') byId('profile-title').focus({preventScroll:true});
+    if (!order.includes(next) || (next!=='stories' && (!enabled() || storyOpen))) return;
+    if (focus===false) {
+      cancelMovement(); section=next; paint();
+      return;
     }
+    if (moving) { queued=next; return; }
+    if (next===section) return;
+    const from=section, offset=window.scrollY, width=viewport.clientWidth;
+    const dir = Math.sign(order.indexOf(next)-order.indexOf(from));
+    const animate = enabled() && !storyOpen && width && !reduced() && !motionMedia.matches &&
+      typeof viewport.animate==='function' && !panes[from].hidden && !(next==='stories' && deckError);
+    section=next;
+    if (animate) moving={from,animations:[]};
+    paint();
+    window.scrollTo(0,0);
+    if (!animate) { focusPane(next); return; }
+    const transition=moving, options={duration:300,easing:'cubic-bezier(.22,.74,.24,1)',fill:'both'};
+    const translate=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
+    transition.animations=[
+      panes[from].animate([{transform:translate(0,-offset)},{transform:translate(-dir*width,-offset)}],options),
+      panes[next].animate([{transform:translate(dir*width,0)},{transform:translate(0,0)}],options)
+    ];
+    Promise.allSettled(transition.animations.map(a=>a.finished)).then(()=>{
+      if (moving!==transition) return;
+      const nextQueued=queued;
+      cancelMovement(); layout();
+      if (nextQueued && nextQueued!==section) select(nextQueued);
+      else focusPane(section);
+    });
   }
-  storiesTab.addEventListener('click', () => select('stories'));
-  profileTab.addEventListener('click', () => select('profile'));
+  for (const id of order) tabs[id].addEventListener('click',()=>select(id));
   byId('profile-language').addEventListener('change',e=>callbacks.language?.(e.target.value));
   byId('profile-motion').addEventListener('change',e=>{write(motionKey,e.target.checked?'1':'0');callbacks.motion?.();});
   byId('profile-resume').addEventListener('click',()=>{
@@ -157,10 +236,10 @@
   new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
   motionMedia.addEventListener?.('change',render);
   window.FonoProfile = {
-    enabled, inProfile:()=>enabled()&&section==='profile', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
+    enabled, outsideDeck:()=>enabled()&&section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next) {
       role=next;
-      if (!enabled()) section='stories';
+      if (!enabled()) {cancelMovement(); section='stories';}
       paint(); callbacks.motion?.();
       if (enabled() && firstActivation) {
         firstActivation=false;
@@ -168,11 +247,11 @@
       }
     },
     setUser(next) {
-      if (user && next?.id!==user.id) { role=null; section='stories'; }
+      if (user && next?.id!==user.id) { cancelMovement(); role=null; section='stories'; }
       user=next; paint();
     },
     setStories(next) { stories=next; render(); },
-    setStoryOpen(open) { storyOpen=open; if(open) section='stories'; paint(); },
+    setStoryOpen(open) { storyOpen=open; if(open) {cancelMovement(); section='stories';} paint(); },
     setDeckError() { deckError=true; paint(); },
     connect(next) { callbacks=next; },
     reducesMotion:()=>enabled() && reduced(),
