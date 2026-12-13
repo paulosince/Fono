@@ -1,3 +1,6 @@
+import { FonoStages } from './story-stages-v1.js';
+import { FonoEditor } from './editor-v1.js?v=34';
+import { FonoProfile } from './profile-v1.js?v=34';
 import { State } from './core/state.js';
 (function () {
   'use strict';
@@ -343,8 +346,8 @@ import { State } from './core/state.js';
     el.title.textContent = tr(story.title);
     renderOptions();
     renderFeedback();
-    document.getElementById('story-preview-label').hidden = !window.FonoEditor?.isPreview();
-    window.FonoStages?.mount(story, window.FonoEditor?.getRelease(), state.solved);
+    document.getElementById('story-preview-label').hidden = !FonoEditor?.isPreview();
+    FonoStages?.mount(story, FonoEditor?.getRelease(), state.solved);
   }
 
   function renderOptions() {
@@ -413,7 +416,7 @@ import { State } from './core/state.js';
 
     if (id === state.story.correctOptionId) {
       state.solved = true;
-      if (!window.FonoEditor?.isPreview()) window.FonoProfile?.markSolved(state.story.id);
+      if (!FonoEditor?.isPreview()) FonoProfile?.markSolved(state.story.id);
       markCorrect(btn);
       var all = el.options.querySelectorAll('.option');
       for (var i = 0; i < all.length; i++) all[i].disabled = true;
@@ -423,7 +426,7 @@ import { State } from './core/state.js';
       markWrong(btn, true);
     }
     renderFeedback();
-    if (state.solved) window.FonoStages?.firstCorrect();
+    if (state.solved) FonoStages?.firstCorrect();
   }
 
   // Original card and expanded story are opposite faces of one 3D object.
@@ -512,7 +515,7 @@ import { State } from './core/state.js';
     var animate = !fromHistory && state.animations && from.width > 0 && from.height > 0;
     var story = data.stories[index];
     state.story = story;
-    if (!window.FonoEditor?.isPreview()) window.FonoProfile?.remember(story.id);
+    if (!FonoEditor?.isPreview()) FonoProfile?.remember(story.id);
     state.optionOrder = shuffle(story.options.map(function (o) { return o.id; }));
     state.wrong = [];
     state.solved = false;
@@ -522,22 +525,22 @@ import { State } from './core/state.js';
     if (animate) el.root.classList.add('story-opening');
     el.deckView.hidden = true;
     el.storyView.hidden = false;
-    window.FonoProfile?.setStoryOpen(true);
+    FonoProfile?.setStoryOpen(true);
 
     window.scrollTo(0, 0);
     if (animate) flipToStory(card, from);
   }
 
-  if (window.FonoEditor) {
-    window.FonoEditor.storyTitle = function (id) {
+  if (FonoEditor) {
+    FonoEditor.storyTitle = function (id) {
       var s = data?.stories?.find(function (item) { return item.id === id; });
       return s ? tr(s.title) : id;
     };
-    window.FonoEditor.closeStoryPreview = function () { if (state.story) showDeck(); };
-    window.FonoEditor.openStoryPreview = function (id, release) {
+    FonoEditor.closeStoryPreview = function () { if (state.story) showDeck(); };
+    FonoEditor.openStoryPreview = function (id, release) {
       var index = data?.stories?.findIndex(function (item) { return item.id === id; }) ?? -1;
       if (index < 0 || state.story || !cards[index]) return false;
-      window.FonoEditor.setPreview(release);
+      FonoEditor.setPreview(release);
       openStory(index, true);
       return state.story?.id === id;
     };
@@ -562,14 +565,14 @@ import { State } from './core/state.js';
     if (!state.story) return;
     finishStoryTransition();
     state.story = null;
-    window.FonoEditor?.setPreview(null);
-    window.FonoStages?.clear();
+    FonoEditor?.setPreview(null);
+    FonoStages?.clear();
     clearConfetti();
     el.storyView.hidden = true;
     el.deckView.hidden = false;
 
     el.root.classList.remove('story-open');
-    window.FonoProfile?.setStoryOpen(false);
+    FonoProfile?.setStoryOpen(false);
     window.scrollTo(0, 0);
     var top = cards[state.order[0]];
     if (top) top.focus({ preventScroll: true });
@@ -638,7 +641,7 @@ import { State } from './core/state.js';
   }
 
   function updateProfileStories() {
-    if (data) window.FonoProfile?.setStories(data.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
+    if (data) FonoProfile?.setStories(data.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
   }
 
   // ---------- Confetti (JS creates pieces, CSS animates them) ----------
@@ -672,7 +675,7 @@ import { State } from './core/state.js';
     data = json;
     state.lang = initialLanguage();
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    function updateMotion() { setAnimations(!(motion && motion.matches) && !window.FonoProfile?.reducesMotion()); }
+    function updateMotion() { setAnimations(!(motion && motion.matches) && !FonoProfile?.reducesMotion()); }
     updateMotion();
     if (motion) {
       var onMotionChange = updateMotion;
@@ -684,7 +687,7 @@ import { State } from './core/state.js';
     renderUi();
     buildDeck();
     updateProfileStories();
-    window.FonoProfile?.connect({
+    FonoProfile?.connect({
       language: setLang, motion: updateMotion,
       resume: function (id) {
         var index = data.stories.findIndex(function (s) { return s.id === id; });
@@ -698,7 +701,7 @@ import { State } from './core/state.js';
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('popstate', function (event) {
       historyClosing = false;
-      window.FonoProfile?.showStories(false);
+      FonoProfile?.showStories(false);
       var index = storyHistoryIndex(event.state);
       if (index === -1) {
         showDeck();
@@ -719,7 +722,7 @@ import { State } from './core/state.js';
         if (e.key === 'Escape') closeStory();
         return;
       }
-      if (window.FonoProfile?.outsideDeck() || e.defaultPrevented || e.target.closest?.('dialog, input, select, textarea, [contenteditable]')) return;
+      if (FonoProfile?.outsideDeck() || e.defaultPrevented || e.target.closest?.('dialog, input, select, textarea, [contenteditable]')) return;
       if (e.key === 'ArrowRight') goNext();
       else if (e.key === 'ArrowLeft') goPrevious();
     });
@@ -735,7 +738,7 @@ import { State } from './core/state.js';
       console.error(err);
       el.deckView.hidden = true;
       el.loadError.hidden = false;
-      window.FonoProfile?.setDeckError();
+      FonoProfile?.setDeckError();
     });
 
   if ('serviceWorker' in navigator) {
