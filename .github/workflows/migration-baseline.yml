@@ -7,11 +7,11 @@ permissions:
   contents: read
 jobs:
   baseline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: claude/webapp-historias-terapeutas-ikbytg
+          ref: 85082d611860c1378c7708b16e514f4ed6cc7531
           path: baseline
       - run: npm install --no-save playwright@1.51.1
       - run: npx playwright install --with-deps chromium webkit
