@@ -36,7 +36,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 ## 04 — Reatividade
 
 - [ ] **04.01** Granularidade aninhada
-- [ ] **04.02** Subscrições seletivas
+- [x] **04.02** Subscrições seletivas
 - [ ] **04.03** Atualizações agrupadas
 - [ ] **04.04** Vincular componentes
 - [ ] **04.05** Ciclo de vida das subscrições
@@ -102,4 +102,6 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 6/70. Produção não alterada.
+Total: 7/70. Produção não alterada.
+
+04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
