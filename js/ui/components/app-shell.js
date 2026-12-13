@@ -2,13 +2,16 @@
 export function mountAppShell({root,panes,tabBar,account,dialog,host,byId,order}){
  return Object.freeze({layout({active,storyOpen,dockPending,section,deckError,exitFrom,user}){
     const onTabs = active && !storyOpen;
+    panes.stories.hidden = storyOpen || deckError;
+    byId('story-view').hidden = !storyOpen;
+    root.classList.toggle('story-open',storyOpen);
     root.classList.toggle('profile-preview-shell',active);
     const pending = dockPending && !active && !storyOpen;
     tabBar.update({onTabs,pending,section:section});
     for (const id of order) {
       const selected = onTabs && id===section;
       const exit = onTabs && exitFrom===id;
-      // Deck hidden state is owned by the story engine; the tab host never overwrites it.
+      // Deck visibility follows story/error state; tab visibility uses existing pane attributes.
       if (id !== 'stories') panes[id].hidden = !selected && !exit;
       panes[id].toggleAttribute('data-pane-hidden',onTabs && !selected && !exit);
       panes[id].toggleAttribute('data-pane-out',!!exit);
