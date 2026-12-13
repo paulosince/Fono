@@ -5,7 +5,8 @@ export const FonoEditor = (function () {
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
 const sessionState=State.get('session');
-let identity,token,generation=0,visited='',published=null,preview=null,memoryProof=null;
+const editorState=State.register('editor',{visited:'',published:null,preview:null});
+let identity,token,generation=0,memoryProof=null;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
 function n(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
@@ -44,7 +45,7 @@ function showRole(val,keepDock=false){
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){ui.content.replaceChildren();ui.status.textContent='';}
 }
-function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!preview;preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
+function clear(keepDock=false){generation++;identity=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
  const id=result?.data?.user?.id;
  if(!id){clear();return;}
@@ -62,10 +63,10 @@ async function observeSession(result,client){
   void captured.then(async()=>{
    if(g!==generation)return;
    const invite=pendingInvite();
-   if(k===visited&&!invite)return;
-   visited=k;
+   if(k===editorState.visited&&!invite)return;
+   editorState.visited=k;
    try{await api('/visit',invite?{invite}:{});if(invite)forgetInvite(invite)}
-   catch{if(visited===k)visited='';}
+   catch{if(editorState.visited===k)editorState.visited='';}
   });
   const data=await api('/admin/me');if(g===generation)showRole(data.role);
  } catch {if(g===generation)showRole(null);}
@@ -206,7 +207,7 @@ async function openPanel(){
   ui.status.textContent='';
  } catch(e){if(gen===generation){ui.content.replaceChildren();ui.status.textContent=e.message;}}
 }
-async function refreshRelease(){try{published=(await api('/public/release',undefined,true)).release?.payload||null;}catch{}return published;}
+async function refreshRelease(){try{editorState.published=(await api('/public/release',undefined,true)).release?.payload||null;}catch{}return editorState.published;}
 ui.invite.addEventListener('click',async()=>{
  const g=generation;
  if(!token)return;
@@ -225,7 +226,7 @@ ui.invite.addEventListener('click',async()=>{
 });
 ui.profile.addEventListener('click',openPanel);
 document.getElementById('editor-close').addEventListener('click',()=>ui.dialog.close());
-const apiExport = {observeSession,clear,refreshRelease,getRelease:()=>preview||published,setPreview:p=>{preview=p;},isPreview:()=>!!preview};
+const apiExport = {observeSession,clear,refreshRelease,getRelease:()=>editorState.preview||editorState.published,setPreview:p=>{editorState.preview=p;},isPreview:()=>!!editorState.preview};
 void refreshRelease();
 return apiExport;
 })();
