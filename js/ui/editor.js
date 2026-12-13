@@ -1,5 +1,5 @@
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=41';
+import { FonoProfile } from './profile.js?v=42';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
