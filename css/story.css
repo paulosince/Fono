@@ -1,0 +1,216 @@
+/* ---------- Full-page story ---------- */
+.story-open main { max-width: none; padding: 0; }
+.story-open .topbar { display: none; }
+.story-view { position: relative; isolation: isolate; animation: none; background: var(--bg); }
+.story-hero {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-local-base);
+  margin: 0;
+  width: 100%;
+  height: clamp(280px, 60vh, 570px);
+  height: clamp(280px, 60dvh, 570px);
+  overflow: hidden;
+  background: var(--frame);
+}
+.story-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.story-nav {
+  position: fixed;
+  z-index: var(--layer-story-nav);
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  color: white;
+  background: rgba(15,17,15,.64);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+.story-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+}
+.story-back:active { background: rgba(255,255,255,.15); }
+.story-nav h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.25rem, 4.5vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -.018em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 5px rgba(0,0,0,.3);
+}
+.story-sheet {
+  position: relative;
+  z-index: var(--layer-local-front);
+  margin-top: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border-radius: 0;
+  border-top: 1px solid rgba(255,255,255,.68);
+  background: rgba(253,251,245,.88);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
+  backdrop-filter: blur(26px) saturate(1.15);
+  box-shadow: 0 -6px 38px rgba(0,0,0,.10);
+}
+.story-reading {
+  max-width: 868px;
+  margin: 0 auto;
+  padding: 28px calc(24px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+}
+@media (max-width: 520px) {
+  .story-reading { padding-top: 24px; }
+}
+
+/* One two-sided card, expanding while the entire object rotates. */
+.story-opening { overflow: hidden; }
+.story-opening #story-view { visibility: hidden; }
+.story-flip-stage {
+  position: fixed;
+  z-index: var(--layer-story-flip);
+  perspective: 1800px;
+  pointer-events: none;
+  transition: top 760ms cubic-bezier(.23,.78,.17,1),
+              left 760ms cubic-bezier(.23,.78,.17,1),
+              width 760ms cubic-bezier(.23,.78,.17,1),
+              height 760ms cubic-bezier(.23,.78,.17,1);
+}
+.story-flip-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 760ms cubic-bezier(.23,.78,.17,1);
+}
+.story-flip-stage.is-expanded .story-flip-inner { transform: rotateY(180deg); }
+.story-flip-face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.story-flip-front { transform: rotateY(0deg); }
+.story-flip-card { width: 100%; height: 100%; }
+.story-flip-back {
+  transform: rotateY(180deg);
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 24px;
+  transition: border-radius 760ms ease;
+}
+.story-flip-stage.is-expanded .story-flip-back { border-radius: 0; }
+.story-flip-preview { width: 100%; }
+.story-flip-preview .story-hero { position: relative; top: auto; }
+.story-flip-preview .story-nav { position: absolute; }
+
+.story-text {
+  margin: 0;
+  font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.6rem);
+  line-height: 1.45;
+  text-indent: 0;
+}
+.story-text::first-letter {
+  float: left;
+  font-size: 3.2em;
+  font-weight: 700;
+  line-height: .82;
+  margin: .06em .10em 0 0;
+}
+
+.question-pill {
+  margin: 20px 0 16px;
+  padding: 0.3em 1em;
+  border-radius: 999px;
+  background: var(--pill);
+  color: #fff;
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+  text-align: center;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 14px);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 100%;
+  padding: 12px 8px 14px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.2rem);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.35s, border-color 0.35s;
+}
+
+.option:hover:not(:disabled) { border-color: var(--gold); }
+.option:active:not(:disabled) { transform: scale(0.97); }
+.option:disabled { cursor: default; color: inherit; }
+
+.option-letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--letter);
+  color: var(--letter-text);
+  font-weight: 700;
+  transition: background-color 0.35s, color 0.35s;
+}
+
+.option.is-wrong {
+  background: var(--wrong-soft);
+  border-color: var(--wrong);
+  animation: shake 0.45s ease-in-out;
+}
+
+.option.is-wrong .option-letter { background: var(--wrong-strong); color: #fff; }
+
+.option.is-correct {
+  background: var(--correct-soft);
+  border-color: var(--correct);
+  animation: pop 0.35s ease-out;
+}
+
+.option.is-correct .option-letter { background: var(--correct); color: #fff; }
+
+.feedback {
+  min-height: 2em;
+  margin: 16px 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.feedback.is-correct { color: var(--correct); }
+.feedback.is-wrong { color: var(--wrong-strong); }
+
+/* Feedback never relies on color alone: icon + text (WCAG 1.4.1) */
+.feedback { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+.icon { flex: none; width: 1em; height: 1em; }
+.option-letter .icon { width: 22px; height: 22px; }
+
+.load-error { color: var(--orange-text); text-align: center; }
+
+button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
