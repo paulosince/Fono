@@ -82,7 +82,7 @@
   background:#e2f0e5;
   pointer-events:none;
   transform:translateX(calc(var(--dock-index,0) * (100% + var(--dock-gap))));
-  transition:transform .3s cubic-bezier(.22,.74,.24,1);
+  transition:transform .3s cubic-bezier(.22,.80,.24,1.08);
 }
 .profile-nav button {
   position:relative;
