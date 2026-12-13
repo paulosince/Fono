@@ -1,6 +1,7 @@
+import { mountAccountView } from './components/account-view.js?v=48';
 import { State } from '../core/state.js';
-import { FonoEditor } from './editor.js?v=47';
-import { FonoProfile } from './profile.js?v=47';
+import { FonoEditor } from './editor.js?v=48';
+import { FonoProfile } from './profile.js?v=48';
 (function(){
 'use strict';
 var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
@@ -10,8 +11,8 @@ var button=document.getElementById('account-button'), dialog=document.getElement
 const sessionState=State.get('session');
 var labels={pt:['Entrar','Sua conta','Continuar com Google','Enviar link de acesso','Sair','Confira seu e-mail.','Não foi possível conectar. Tente novamente.'],en:['Login','Your account','Continue with Google','Send sign-in link','Sign out','Check your email.','Unable to connect. Try again.'],it:['Accedi','Il tuo account','Continua con Google','Invia link di accesso','Esci','Controlla la tua email.','Connessione non riuscita. Riprova.']};
 function words(){return labels[State.get('preferences').lang]||labels.en;}
-function renderAvatar(){var span=button.querySelector('span');span.textContent=sessionState.user?(sessionState.user.name||sessionState.user.email||'?').slice(0,1).toUpperCase():words()[0];if(!sessionState.user||!sessionState.user.image)return;try{var url=new URL(sessionState.user.image);if(url.protocol!=='https:')return;var img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';span.style.cssText='display:block;width:100%;height:100%;';img.addEventListener('error',function(){if(img.parentNode===span){span.style.cssText='';span.textContent=(sessionState.user&&(sessionState.user.name||sessionState.user.email)||'?').slice(0,1).toUpperCase();}});span.replaceChildren(img);img.src=url.href;}catch(e){}}
-function render(){button.querySelector('span').style.cssText='';var l=words();button.setAttribute('aria-label',l[0]);button.title=l[0];document.getElementById('account-title').textContent=l[1];google.querySelector('span').textContent=l[2];document.getElementById('account-or').textContent=({pt:'ou',en:'or',it:'oppure'})[State.get('preferences').lang]||'or';document.querySelector('.account-divider').hidden=!!sessionState.user;form.querySelector('button').textContent=l[3];logout.textContent=l[4];google.hidden=form.hidden=!!sessionState.user;logout.hidden=!sessionState.user;renderAvatar();button.classList.toggle('signed-in',!!sessionState.user);FonoProfile?.refreshSessionView();if(sessionState.user)status.textContent=FonoProfile?.enabled()?'':sessionState.user.email||sessionState.user.name||'';}
+const accountView=mountAccountView({button,form,google,logout,status});
+function render(){accountView.render(sessionState.user,words(),State.get('preferences').lang);FonoProfile?.refreshSessionView();if(sessionState.user)accountView.setStatus(FonoProfile?.enabled()?'':sessionState.user.email||sessionState.user.name||'');}
 async function request(path,body){var options={credentials:'include',cache:'no-store'};if(body!==undefined){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body);}var res=await fetch(base+path,options);if(!res.ok)throw Error('Auth '+res.status);return res.json();}
 var pendingSession, sessionEpoch=0;
 function session(){
