@@ -1,0 +1,46 @@
+name: Migration baseline
+on:
+  push:
+    branches: [refactor/architecture-stable-ui]
+    paths: ['.github/workflows/migration-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/webapp-historias-terapeutas-ikbytg
+          path: baseline
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 --directory baseline > /tmp/fono-server.log 2>&1 &
+          mkdir -p captures
+          node <<'JS'
+          const {chromium,webkit}=require('playwright');
+          (async()=>{
+            for(const [name,engine] of Object.entries({chromium,webkit})){
+              const browser=await engine.launch();
+              for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
+                const page=await browser.newPage({viewport,locale:'pt-BR',reducedMotion:'reduce'});
+                await page.addInitScript(()=>{let seed=42;Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296)});
+                await page.goto('http://localhost:8765/',{waitUntil:'domcontentloaded'});
+                await page.locator('.deck-card').first().waitFor({state:'visible'});
+                await page.evaluate(()=>document.fonts.ready);
+                await page.screenshot({path:'captures/'+name+'-'+viewport.width+'-home.png'});
+                await page.locator('.deck-card').first().click();
+                await page.waitForTimeout(1000);
+                await page.screenshot({path:'captures/'+name+'-'+viewport.width+'-story.png'});
+                await page.close();
+              }
+              await browser.close();
+            }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-baseline
+          path: captures/
