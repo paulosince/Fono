@@ -1,6 +1,7 @@
-import { mountAppShell } from './components/app-shell.js?v=52';
-import { mountProfileView } from './components/profile-view.js?v=52';
-import { mountTabBar } from './components/tab-bar.js?v=52';
+import { createPaneTransition } from './components/pane-transition.js?v=53';
+import { mountAppShell } from './components/app-shell.js?v=53';
+import { mountProfileView } from './components/profile-view.js?v=53';
+import { mountTabBar } from './components/tab-bar.js?v=53';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
@@ -78,7 +79,7 @@ export const FonoProfile = (function () {
   const session = State.register('session', {user:null,role:null});
   const profile = State.register('profile', {firstActivation:true});
   let callbacks = {};
-  let moving = null, queued = null;
+  const paneTransition=createPaneTransition(panes);
   const progressState = State.register('progress', {records:Object.create(null)});
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
@@ -111,13 +112,9 @@ export const FonoProfile = (function () {
     profileView.render({lang:words[lang]?lang:'en',l:words[lang]||words.en,c:copy[lang]||copy.en,active,user:session.user,reduced:reduced(),systemReducedMotion:preferences.systemReducedMotion,stories:active?profileStories():[],state:active?progress():null});
   }
   const shell=mountAppShell({root,panes,tabBar,account,dialog,host,byId,order});
-  function layout(){shell.layout({active:enabled(),storyOpen:navigation.storyOpen,dockPending:navigation.dockPending,section:navigation.section,deckError:navigation.deckError,exitFrom:moving?.from,user:session.user});}
+  function layout(){shell.layout({active:enabled(),storyOpen:navigation.storyOpen,dockPending:navigation.dockPending,section:navigation.section,deckError:navigation.deckError,exitFrom:paneTransition.from,user:session.user});}
   function paint() { layout(); render(); }
-  function cancelMovement() {
-    const prev = moving;
-    moving = queued = null;
-    prev?.animations.forEach(a=>a.cancel());
-  }
+  function cancelMovement(){paneTransition.cancel();}
   function focusPane(id) {
     const dest = id==='stories' ? panes.stories : byId(id+'-title');
     dest?.focus({preventScroll:true});
@@ -128,27 +125,19 @@ export const FonoProfile = (function () {
       cancelMovement(); navigation.section=next; paint();
       return;
     }
-    if (moving) { queued=next; return; }
+    if (paneTransition.active) { paneTransition.queue(next); return; }
     if (next===navigation.section) return;
     const from=navigation.section, offset=window.scrollY, width=viewport.clientWidth;
     const dir = Math.sign(order.indexOf(next)-order.indexOf(from));
     const animate = enabled() && !navigation.storyOpen && width && !reduced() && !preferences.systemReducedMotion &&
       typeof viewport.animate==='function' && !panes[from].hidden && !(next==='stories' && navigation.deckError);
     navigation.section=next;
-    if (animate) moving={from,animations:[]};
+    if (animate) paneTransition.prepare(from);
     paint();
     window.scrollTo(0,0);
     if (!animate) { focusPane(next); return; }
-    const transition=moving, options={duration:300,easing:'cubic-bezier(.22,.74,.24,1)',fill:'both'};
-    const translate=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
-    transition.animations=[
-      panes[from].animate([{transform:translate(0,-offset)},{transform:translate(-dir*width,-offset)}],options),
-      panes[next].animate([{transform:translate(dir*width,0)},{transform:translate(0,0)}],options)
-    ];
-    Promise.allSettled(transition.animations.map(a=>a.finished)).then(()=>{
-      if (moving!==transition) return;
-      const nextQueued=queued;
-      cancelMovement(); layout();
+    paneTransition.play(next,offset,width,dir,nextQueued=>{
+      layout();
       if (nextQueued && nextQueued!==navigation.section) select(nextQueued);
       else focusPane(navigation.section);
     });
