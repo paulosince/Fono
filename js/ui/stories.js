@@ -621,7 +621,7 @@ import { State } from '../core/state.js';
   function setLang(code) {
     if (!supportedLanguage(code)) return;
     try { localStorage.setItem(LANGUAGE_KEY, code); } catch (_) {}
-    preferences.lang = code;
+    State.update('preferences','lang',code);
     renderUi();
     updateProfileStories();
     updateDeckLabels();
@@ -632,7 +632,7 @@ import { State } from '../core/state.js';
   }
 
   function setAnimations(on) {
-    preferences.animations = on;
+    State.update('preferences','animations',on);
     el.root.classList.toggle('no-anim', !on);
     if (!on) {
       finishStoryTransition();
@@ -673,7 +673,7 @@ import { State } from '../core/state.js';
 
   function init(json) {
     state.catalog = json;
-    preferences.lang = initialLanguage();
+    State.update('preferences','lang',initialLanguage());
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateMotion() { setAnimations(!(motion && motion.matches) && !FonoProfile?.reducesMotion()); }
     updateMotion();
