@@ -1,6 +1,6 @@
-import { FonoStages } from './story-stages.js?v=38';
-import { FonoEditor } from './editor.js?v=38';
-import { FonoProfile } from './profile.js?v=38';
+import { FonoStages } from './story-stages.js?v=39';
+import { FonoEditor } from './editor.js?v=39';
+import { FonoProfile } from './profile.js?v=39';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
