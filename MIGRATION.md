@@ -28,7 +28,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **03.05** Navegação
 - [x] **03.06** Histórias e atividades
 - [x] **03.07** Perfil e progresso
-- [ ] **03.08** Editor
+- [x] **03.08** Editor
 - [ ] **03.09** Preferências, idioma e acessibilidade
 - [ ] **03.10** Conectividade e sincronização
 - [ ] **03.11** Eliminar duplicações e derivar estados
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 20/70. Produção não alterada.
+Total: 21/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -125,3 +125,5 @@ Total: 20/70. Produção não alterada.
 03.04: shared session user and role; editor token and identity generation guard remain private; session lifecycle status and authenticated regression pending.
 
 03.07: profile projection, first activation and per-user device progress records moved to shared state; existing localStorage keys and privacy behavior preserved. Nested reactivity, derived projection deduplication and regression pending.
+
+03.08: editor release, preview and visit state migrated; credential and invitation proof remain private; runtime regression and invite status modeling pending.
