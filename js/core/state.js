@@ -1,5 +1,5 @@
 // Central state registry. Synchronous granular notifications; no DOM dependency.
-(function (root) {
+
   'use strict';
   const slices = Object.create(null);
   const listeners = new Map();
@@ -24,5 +24,4 @@
     set.add(fn);
     return () => set.delete(fn);
   }
-  root.FonoState = Object.freeze({register, subscribe, get: name => slices[name]});
-})(globalThis);
+export const State = Object.freeze({register, subscribe, get: name => slices[name]});
