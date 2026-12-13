@@ -49,21 +49,24 @@
       progress:'Meu progresso', progressNote:'Só neste aparelho. Não salvamos suas respostas nem enviamos seu progresso.',
       completed:'Histórias em que você acertou a ideia principal', resume:'Reabrir', prefs:'Preferências', language:'Idioma',
       motion:'Reduzir movimento', system:'A preferência do aparelho já reduz as animações.', account:'Conta',
-      created:'Conta criada em', verified:'E-mail confirmado', unverified:'E-mail ainda não confirmado', admin:'Administração', invite:'Meu link de convite'
+      created:'Conta criada em', verified:'E-mail confirmado', unverified:'E-mail ainda não confirmado', admin:'Administração', invite:'Meu link de convite',
+      legal:'Privacidade e termos', privacy:'Política de Privacidade', terms:'Termos de Uso'
     },
     en: {
       nav:'FonoMundi navigation', profile:'Profile', preview:'FonoMundi · Private preview',
       progress:'My progress', progressNote:'Only on this device. We don’t save your answers or send your progress.',
       completed:'Stories where you found the main idea', resume:'Reopen', prefs:'Preferences', language:'Language',
       motion:'Reduce motion', system:'Your device already reduces animations.', account:'Account',
-      created:'Account created on', verified:'Email verified', unverified:'Email not verified yet', admin:'Administration', invite:'My invite link'
+      created:'Account created on', verified:'Email verified', unverified:'Email not verified yet', admin:'Administration', invite:'My invite link',
+      legal:'Privacy and terms', privacy:'Privacy Policy', terms:'Terms of Use'
     },
     it: {
       nav:'Navigazione FonoMundi', profile:'Profilo', preview:'FonoMundi · Anteprima privata',
       progress:'I miei progressi', progressNote:'Solo su questo dispositivo. Le tue risposte non vengono salvate e i progressi non vengono inviati.',
       completed:'Storie in cui hai trovato l’idea principale', resume:'Riapri', prefs:'Preferenze', language:'Lingua',
       motion:'Riduci movimento', system:'Il dispositivo riduce già le animazioni.', account:'Account',
-      created:'Account creato il', verified:'E-mail verificata', unverified:'E-mail non ancora verificata', admin:'Amministrazione', invite:'Il mio link di invito'
+      created:'Account creato il', verified:'E-mail verificata', unverified:'E-mail non ancora verificata', admin:'Amministrazione', invite:'Il mio link di invito',
+      legal:'Privacy e condizioni', privacy:'Informativa sulla privacy', terms:'Condizioni d’uso'
     }
   };
   let role = null, user = null, section = 'stories', storyOpen = false, deckError = false;
@@ -116,7 +119,8 @@
       ['eyebrow','preview'],['title','profile'],['progress-title','progress'],
       ['progress-note','progressNote'],['progress-caption','completed'],
       ['prefs-title','prefs'],['lang-label','language'],['motion-label','motion'],
-      ['account-title','account'],['created-label','created']
+      ['account-title','account'],['created-label','created'],
+      ['legal-title','legal'],['privacy','privacy'],['terms','terms']
     ]) text('profile-'+id,l[key]);
     byId('profile-language').value = words[lang] ? lang : 'en';
     const motion = byId('profile-motion');
