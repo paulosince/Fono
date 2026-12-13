@@ -7,7 +7,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **01.01** Criar branch exclusiva
 - [x] **01.02** Preservar produção
 - [x] **01.03** Documentar contrato arquitetural
-- [ ] **01.04** Inventariar funcionalidades
+- [x] **01.04** Inventariar funcionalidades
 - [ ] **01.05** Registrar referência visual e comportamental
 
 ## 02 — Modularização
@@ -102,4 +102,4 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 4/70. Produção não alterada.
+Total: 5/70. Produção não alterada.
