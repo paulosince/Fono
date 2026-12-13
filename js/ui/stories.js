@@ -112,27 +112,21 @@ import { State } from '../core/state.js';
 
   // ---------- UI chrome ----------
 
+  let languageSelector;
   function renderUi() {
     el.root.lang = preferences.lang;
     var nodes = document.querySelectorAll('[data-ui]');
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].textContent = t(nodes[i].getAttribute('data-ui'));
     }
-    el.langs.setAttribute('aria-label', ({ en: 'Language', pt: 'Idioma', it: 'Lingua' })[preferences.lang] || 'Language');
     el.back.setAttribute('aria-label', t('back'));
     el.pagination.setAttribute('aria-label', ({ en: 'Story navigation', pt: 'Navegação entre histórias', it: 'Navigazione tra le storie' })[preferences.lang] || 'Story navigation');
     document.title = 'FonoMundi — ' + t('chooseStory');
 
-    var active = state.catalog.languages.find(function (lang) { return lang.code === preferences.lang; });
-    var trigger = el.langs.querySelector('.lang-trigger');
-    if (trigger && active) { trigger.querySelector('.flag-front').src = active.flag; trigger.setAttribute('aria-label', active.label + ' — ' + el.langs.getAttribute('aria-label')); }
-    var buttons = el.langs.querySelectorAll('.lang');
-    for (var j = 0; j < buttons.length; j++) {
-      buttons[j].setAttribute('aria-pressed', String(buttons[j].dataset.lang === preferences.lang));
-    }
+    languageSelector?.update(preferences.lang);
   }
 
-  function renderLangButtons() { mountLanguageSelector(el.langs,state.catalog.languages,setLang); }
+  function renderLangButtons() { if (!languageSelector) languageSelector=mountLanguageSelector(el.langs,state.catalog.languages,setLang); }
 
   // ---------- Deck ----------
 
