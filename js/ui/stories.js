@@ -265,7 +265,7 @@ import { State } from '../core/state.js';
       state.busy = false;
     }
 
-    if (!preferences.animations) {
+    if (!animationsEnabled()) {
       finish();
       return;
     }
@@ -420,7 +420,7 @@ import { State } from '../core/state.js';
       markCorrect(btn);
       var all = el.options.querySelectorAll('.option');
       for (var i = 0; i < all.length; i++) all[i].disabled = true;
-      if (preferences.animations) launchConfetti();
+      if (animationsEnabled()) launchConfetti();
     } else {
       state.wrong.push(id);
       markWrong(btn, true);
@@ -512,7 +512,7 @@ import { State } from '../core/state.js';
     }
     var card = cards[index];
     var from = card.getBoundingClientRect();
-    var animate = !fromHistory && preferences.animations && from.width > 0 && from.height > 0;
+    var animate = !fromHistory && animationsEnabled() && from.width > 0 && from.height > 0;
     var story = state.catalog.stories[index];
     state.story = story;
     if (!FonoEditor?.isPreview()) FonoProfile?.remember(story.id);
@@ -631,8 +631,8 @@ import { State } from '../core/state.js';
     }
   }
 
+  function animationsEnabled() { return !preferences.systemReducedMotion && !FonoProfile?.reducesMotion(); }
   function setAnimations(on) {
-    State.update('preferences','animations',on);
     el.root.classList.toggle('no-anim', !on);
     if (!on) {
       finishStoryTransition();
@@ -674,14 +674,8 @@ import { State } from '../core/state.js';
   function init(json) {
     state.catalog = json;
     State.update('preferences','lang',initialLanguage());
-    var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    function updateMotion() { setAnimations(!(motion && motion.matches) && !FonoProfile?.reducesMotion()); }
+    function updateMotion() { setAnimations(animationsEnabled()); }
     updateMotion();
-    if (motion) {
-      var onMotionChange = updateMotion;
-      if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
-      else if (motion.addListener) motion.addListener(onMotionChange);
-    }
 
     renderLangButtons();
     renderUi();
