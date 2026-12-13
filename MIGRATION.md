@@ -39,7 +39,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **04.02** Subscrições seletivas
 - [x] **04.03** Atualizações agrupadas
 - [ ] **04.04** Vincular componentes
-- [ ] **04.05** Ciclo de vida das subscrições
+- [x] **04.05** Ciclo de vida das subscrições
 
 ## 05 — Componentização e Stable DOM
 
@@ -102,8 +102,10 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 8/70. Produção não alterada.
+Total: 9/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
 04.03: synchronous notification batching implemented; no rollback or async transaction; runtime tests pending.
+
+04.05: subscription scope lifecycle API implemented; component adoption tracked under 04.04 and runtime validation under 10.01.
