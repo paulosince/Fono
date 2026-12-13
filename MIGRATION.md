@@ -8,7 +8,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **01.02** Preservar produção
 - [x] **01.03** Documentar contrato arquitetural
 - [x] **01.04** Inventariar funcionalidades
-- [ ] **01.05** Registrar referência visual e comportamental
+- [x] **01.05** Registrar referência visual e comportamental
 
 ## 02 — Modularização
 
@@ -102,10 +102,12 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 9/70. Produção não alterada.
+Total: 10/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
 04.03: synchronous notification batching implemented; no rollback or async transaction; runtime tests pending.
 
 04.05: subscription scope lifecycle API implemented; component adoption tracked under 04.04 and runtime validation under 10.01.
+
+01.05: initial public visual and behavioral baseline registered in docs/visual-baseline.md; full regression and authenticated coverage remain pending under 10.02–10.07.
