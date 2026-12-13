@@ -1,7 +1,8 @@
-import { mountLanguageSelector } from './components/language-selector.js?v=43';
-import { FonoStages } from './story-stages.js?v=43';
-import { FonoEditor } from './editor.js?v=43';
-import { FonoProfile } from './profile.js?v=43';
+import { mountDeck } from './components/deck.js?v=44';
+import { mountLanguageSelector } from './components/language-selector.js?v=44';
+import { FonoStages } from './story-stages.js?v=44';
+import { FonoEditor } from './editor.js?v=44';
+import { FonoProfile } from './profile.js?v=44';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
@@ -130,89 +131,16 @@ import { State } from '../core/state.js';
 
   // ---------- Deck ----------
 
+  let deckComponent;
   function buildDeck() {
-    el.deck.textContent = '';
-    cards = state.catalog.stories.map(function (story, index) {
-      var card = document.createElement('div');
-      card.className = 'card card-back deck-card';
-      card.setAttribute('role', 'button');
-
-      var inner = document.createElement('div');
-      inner.className = 'card-inner';
-      var image = mainImage(story);
-      if (image) {
-        var img = document.createElement('img');
-        img.src = image.src;
-        img.draggable = false;
-        inner.appendChild(img);
-      }
-      var caption = document.createElement('div');
-      caption.className = 'card-caption';
-      var title = document.createElement('span');
-      title.textContent = tr(story.title);
-      caption.appendChild(title);
-      inner.appendChild(caption);
-      card.appendChild(inner);
-
-      bindDrag(card, index);
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openStory(index);
-        }
-      });
-      el.deck.appendChild(card);
-      return card;
-    });
-    state.order = state.catalog.stories.map(function (_, i) { return i; });
-    buildPagination();
-    updateDeckLabels();
-    layoutDeck();
+    if(deckComponent)return;
+    deckComponent=mountDeck({deck:el.deck,pagination:el.pagination,stories:state.catalog.stories,mainImage,tr,bindDrag,openStory,onNavigate:index=>navigateTo(index,index>state.order[0]?-1:1)});
+    cards=deckComponent.cards; dots=deckComponent.dots;
+    state.order=state.catalog.stories.map((_,i)=>i);
+    updateDeckLabels();layoutDeck();
   }
-
-  function buildPagination() {
-    el.pagination.textContent = '';
-    dots = state.catalog.stories.map(function (_, index) {
-      var dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'deck-dot';
-      dot.addEventListener('click', function () {
-        var direction = index > state.order[0] ? -1 : 1;
-        navigateTo(index, direction);
-      });
-      el.pagination.appendChild(dot);
-      return dot;
-    });
-  }
-
-  function updatePagination() {
-    dots.forEach(function (dot, index) {
-      if (index === state.order[0]) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-  }
-
-  function updateDeckLabels() {
-    cards.forEach(function (card, index) {
-      var story = state.catalog.stories[index];
-      card.setAttribute('aria-label', tr(story.title));
-      card.querySelector('.card-caption span').textContent = tr(story.title);
-      var img = card.querySelector('img');
-      var image = mainImage(story);
-      if (img && image) img.alt = image.alt ? tr(image.alt) : '';
-      if (dots[index]) dots[index].setAttribute('aria-label', (index + 1) + '/' + cards.length + ' — ' + tr(story.title));
-    });
-  }
-
-  function layoutDeck() {
-    state.order.forEach(function (storyIndex, pos) {
-      var card = cards[storyIndex];
-      card.dataset.pos = pos < 3 ? String(pos) : 'rest';
-      card.tabIndex = pos === 0 ? 0 : -1;
-      card.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
-    });
-    updatePagination();
-  }
+  function updateDeckLabels(){deckComponent?.updateLabels();}
+  function layoutDeck(){deckComponent?.layout(state.order);}
 
   // Navigate in the circular deck; swiping left advances, right goes back.
   function navigateTo(targetIndex, direction) {
