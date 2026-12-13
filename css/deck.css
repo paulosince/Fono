@@ -1,0 +1,192 @@
+/* ---------- Card look (shared by deck and story) ---------- */
+
+.card {
+  margin: 0;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--frame);
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.14);
+}
+
+.card-inner {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.card-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--inner-line);
+  z-index: var(--layer-card-outline);
+  pointer-events: none;
+}
+
+.card-back img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.card-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--layer-local-front);
+  padding: clamp(40px, 12vw, 66px) 18px 20px;
+  color: #fff;
+  font-size: clamp(1.15rem, 4.5vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.card-caption::before,
+.card-caption::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card-caption::before {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+.card-caption::after {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+}
+
+.card-caption > span {
+  position: relative;
+  z-index: var(--layer-local-front);
+  display: block;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* ---------- Deck ---------- */
+
+.deck-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--topbar-h) - 40px);
+  min-height: calc(100dvh - var(--topbar-h) - 40px - env(safe-area-inset-top));
+}
+
+.deck-area {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 3vw, 32px);
+}
+
+.deck {
+  --deck-w: min(68vw, 380px, calc((100vh - 200px) * 5 / 7));
+  position: relative;
+  width: var(--deck-w);
+  aspect-ratio: 5 / 7;
+}
+
+@supports (height: 100dvh) {
+  .deck { --deck-w: min(68vw, 380px, calc((100dvh - 200px) * 5 / 7)); }
+}
+
+.deck-card {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-local-front);
+  transform: translate(0, 14px) rotate(1deg);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.deck-card[data-pos="0"] {
+  z-index: var(--layer-deck-front);
+  transform: none;
+  pointer-events: auto;
+  cursor: grab;
+  box-shadow: 0 10px 24px rgba(60, 40, 20, 0.2);
+}
+
+.deck-card[data-pos="1"] { z-index: var(--layer-deck-middle); transform: translate(-8px, 6px) rotate(-4deg); box-shadow: 0 4px 10px rgba(60, 40, 20, 0.12); }
+.deck-card[data-pos="2"] { z-index: var(--layer-deck-back); transform: translate(8px, 10px) rotate(4deg); box-shadow: 0 4px 10px rgba(60, 40, 20, 0.12); }
+
+.deck-card.dragging { transition: none; cursor: grabbing; }
+.deck-card.flying { transition: transform 0.3s ease-in; }
+
+.deck-card:focus-visible { outline: 4px solid var(--primary); outline-offset: 4px; }
+
+.deck-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-top: 30px;
+}
+
+.deck-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.deck-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C5C8BC;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.deck-dot[aria-current="true"]::before {
+  background: var(--brand-green);
+  transform: scale(1.45);
+}
+
+.deck-dot:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+
+.deck-hint {
+  margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 1rem;
+  text-align: center;
+}
+.deck-hint-gesture {
+  display: block;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 37px;
+  opacity: .75;
+  pointer-events: none;
+}
+
