@@ -389,9 +389,22 @@ main {
 
 .deck-hint {
   margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
   color: var(--muted);
   font-size: 1rem;
   text-align: center;
+}
+.deck-hint-gesture {
+  display: block;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 37px;
+  opacity: .75;
+  pointer-events: none;
 }
 
 /* ---------- Full-page story ---------- */

@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-v25';
+var CACHE_VERSION = 'fono-v26';
 
 var APP_SHELL = [
   './',
@@ -7,7 +7,7 @@ var APP_SHELL = [
   'privacy/',
   'terms/',
   'css/legal-v1.css',
-  'css/styles-v12.css?v=24',
+  'css/styles-v12.css?v=26',
   'js/app-v12.js?v=21',
   'js/account-v1.js?v=23',
   'data/stories.json?v=7',
@@ -19,6 +19,7 @@ var APP_SHELL = [
   'assets/icons/ruiva-512.png',
   'assets/icons/ruiva-apple-touch.png',
   'assets/icons/ruiva-32.png',
+  'assets/icons/deslizar-cards.svg',
   'assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
   'assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2'
 ].concat([66, 68, 73, 74, 75, 76, 77, 78, 79, 80].map(function (n) {

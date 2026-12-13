@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="120" viewBox="0 0 48 40"
+  role="img" aria-labelledby="fm-swipe-title fm-swipe-desc"
+  fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <title id="fm-swipe-title">Deslizar os cards</title>
+  <desc id="fm-swipe-desc">Um dedo toca o card da frente e o arrasta para a esquerda. O próximo card entra no centro.</desc>
+  <style>
+    .fm-swipe-rest { display: none }
+    .fm-swipe-cycle { animation: fm-swipe-loop 2.5s linear infinite }
+    .fm-swipe-front, .fm-swipe-next, .fm-swipe-hand, .fm-swipe-touch, .fm-swipe-arrow {
+      transform-box: view-box;
+      transform-origin: 24px 18px;
+    }
+    .fm-swipe-next  { animation: fm-swipe-next 2.5s both infinite }
+    .fm-swipe-front { animation: fm-swipe-front 2.5s both infinite }
+    .fm-swipe-hand  { animation: fm-swipe-hand 2.5s both infinite }
+    .fm-swipe-touch { animation: fm-swipe-touch 2.5s both infinite }
+    .fm-swipe-arrow { animation: fm-swipe-arrow 2.5s both infinite }
+
+    @keyframes fm-swipe-loop {
+      0%, 77% { opacity: 1 }
+      88%, 91% { opacity: 0 }
+      100% { opacity: 1 }
+    }
+    @keyframes fm-swipe-front {
+      0%, 27% { transform: translateX(0); opacity: 1; animation-timing-function: cubic-bezier(.42,0,.25,1) }
+      53% { transform: translate(-10px, 1px) rotate(-7deg); opacity: 1 }
+      71%, 100% { transform: translate(-17px, 2px) rotate(-10deg); opacity: 0 }
+    }
+    @keyframes fm-swipe-next {
+      0%, 27% { transform: translate(7px, 2px) scale(.9); opacity: .48; animation-timing-function: cubic-bezier(.42,0,.25,1) }
+      63%, 100% { transform: translate(0, 0) scale(1); opacity: 1 }
+    }
+    @keyframes fm-swipe-hand {
+      0%, 5% { transform: translate(0, 2.7px); opacity: 0 }
+      18%, 27% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.42,0,.25,1) }
+      53% { transform: translate(-10px, 1px); opacity: 1 }
+      70%, 100% { transform: translate(-12px, 3px); opacity: 0 }
+    }
+    @keyframes fm-swipe-touch {
+      0%, 13% { opacity: 0; transform: translateX(0) }
+      23% { opacity: .5; transform: translateX(0) }
+      27% { opacity: .32; transform: translateX(0); animation-timing-function: cubic-bezier(.42,0,.25,1) }
+      53%, 100% { opacity: 0; transform: translate(-10px, 1px) }
+    }
+    @keyframes fm-swipe-arrow {
+      0%, 19% { opacity: .45; transform: translateX(2px) }
+      51% { opacity: .9; transform: translateX(-1px) }
+      69%, 100% { opacity: .45; transform: translateX(-1px) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fm-swipe-cycle { display: none; animation: none }
+      .fm-swipe-cycle * { animation: none }
+      .fm-swipe-rest { display: inline }
+    }
+  </style>
+  <defs>
+    <g id="fm-swipe-card">
+      <rect x="17" y="9" width="14" height="16.5" rx="2.2"/>
+      <path d="M20.5 13h6.4m-6.4 3.2h4.2" opacity=".48"/>
+    </g>
+    <path id="fm-swipe-hand-shape" d="M25.2 34.6l-2.8-3.4c-.7-.9-.5-1.9.2-2.3.6-.4 1.4-.2 2 .4l.8.9V22c0-.9.6-1.6 1.4-1.6.9 0 1.5.7 1.5 1.6v5.1c.7-.6 1.7-.4 2.1.4.7-.5 1.7-.2 2 .6.9-.3 1.9.3 1.9 1.3v2.2c0 1.4-.5 2.6-1.2 3.5l-1 1.3h-5.8z"/>
+    <path id="fm-swipe-arrow-shape" d="M29 4.8H18.8m0 0 3.1-2.6m-3.1 2.6 3.1 2.6"/>
+    <mask id="fm-swipe-occlusion" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="40">
+      <rect width="48" height="40" fill="white" stroke="none"/>
+      <rect class="fm-swipe-front" x="16.4" y="8.4" width="15.2" height="17.7" rx="2.75" fill="black" stroke="none"/>
+    </mask>
+    <mask id="fm-swipe-occlusion-still" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="40">
+      <rect width="48" height="40" fill="white" stroke="none"/>
+      <rect x="16.4" y="8.4" width="15.2" height="17.7" rx="2.75" fill="black" stroke="none"/>
+    </mask>
+  </defs>
+  <g class="fm-swipe-cycle" aria-hidden="true">
+    <g mask="url(#fm-swipe-occlusion)"><use class="fm-swipe-next" href="#fm-swipe-card" opacity=".48" transform="translate(7 2)"/></g>
+    <use class="fm-swipe-front" href="#fm-swipe-card"/>
+    <use class="fm-swipe-arrow" href="#fm-swipe-arrow-shape" opacity=".66"/>
+    <circle class="fm-swipe-touch" cx="26.9" cy="21.8" r="3.5" opacity="0"/>
+    <use class="fm-swipe-hand" href="#fm-swipe-hand-shape"/>
+  </g>
+  <g class="fm-swipe-rest" aria-hidden="true">
+    <g mask="url(#fm-swipe-occlusion-still)"><use href="#fm-swipe-card" transform="translate(7 2)" opacity=".48"/></g>
+    <use href="#fm-swipe-card"/>
+    <use href="#fm-swipe-arrow-shape" opacity=".74"/>
+    <use href="#fm-swipe-hand-shape"/>
+  </g>
+</svg>
