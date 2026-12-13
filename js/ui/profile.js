@@ -1,11 +1,12 @@
+import { mountTabBar } from './components/tab-bar.js?v=43';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
   const byId = id => document.getElementById(id);
   const root = document.documentElement, nav = byId('profile-nav'), viewport = byId('tab-viewport');
-  const profileTab = byId('nav-profile');
   const order = ['stories','express','between','profile'];
-  const tabs = Object.fromEntries(order.map(id => [id,byId('nav-'+id)]));
+  const tabBar = mountTabBar(nav,order,id=>select(id));
+  const profileTab = tabBar.profileTab;
   const panes = Object.fromEntries(order.map(id => [id,byId(id==='stories'?'deck-view':id+'-view')]));
   const copy = {
     pt: {
@@ -120,9 +121,8 @@ export const FonoProfile = (function () {
   function text(id, value) { byId(id).textContent = value; }
   function render() {
     const lang = preferences.lang, l = words[lang] || words.en;
-    nav.setAttribute('aria-label',l.nav);
     const c = copy[lang] || copy.en;
-    for (const id of order) tabs[id].querySelector('.nav-text').textContent = id==='profile'?l.profile:c[id];
+    tabBar.updateLabels(l.nav,{...c,profile:l.profile});
     viewport.querySelectorAll('[data-tab-copy]').forEach(el => { el.textContent = c[el.dataset.tabCopy]; });
     for (const [id,key] of [
       ['eyebrow','preview'],['title','profile'],['progress-title','progress'],
@@ -176,14 +176,10 @@ export const FonoProfile = (function () {
     const active = enabled(), onTabs = active && !navigation.storyOpen;
     root.classList.toggle('profile-preview-shell',active);
     const pending = navigation.dockPending && !active && !navigation.storyOpen;
-    nav.hidden = !(onTabs || pending);
-    nav.inert = !onTabs;
-    nav.toggleAttribute('aria-busy',pending);
-    nav.style.setProperty('--dock-index',String(order.indexOf(navigation.section)));
+    tabBar.update({onTabs,pending,section:navigation.section});
     for (const id of order) {
       const selected = onTabs && id===navigation.section;
       const exit = onTabs && moving?.from===id;
-      if (selected) tabs[id].setAttribute('aria-current','page'); else tabs[id].removeAttribute('aria-current');
       // Deck hidden state is owned by the story engine; the tab host never overwrites it.
       if (id !== 'stories') panes[id].hidden = !selected && !exit;
       panes[id].toggleAttribute('data-pane-hidden',onTabs && !selected && !exit);
@@ -240,7 +236,6 @@ export const FonoProfile = (function () {
       else focusPane(navigation.section);
     });
   }
-  for (const id of order) tabs[id].addEventListener('click',()=>select(id));
   byId('profile-language').addEventListener('change',e=>callbacks.language?.(e.target.value));
   byId('profile-motion').addEventListener('change',e=>{preferences.reducedMotion=e.target.checked;write(motionKey,e.target.checked?'1':'0');callbacks.motion?.();});
   byId('profile-resume').addEventListener('click',()=>{
