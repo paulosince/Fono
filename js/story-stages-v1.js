@@ -1,4 +1,4 @@
-(function(){
+export const FonoStages = (function () {
 'use strict';
 var heading=document.getElementById('story-idea-heading'), original=document.getElementById('story-idea-body');
 var host=document.getElementById('story-stages'), story=null, levels=null, open=0, unlocked=0, solved=[false,false,false], picker=[];
@@ -58,7 +58,7 @@ function render(focus){
  });
  if(focus)document.getElementById('fono-stage-'+open)?.focus({preventScroll:true});
 }
-window.FonoStages={
+const apiExport = {
  mount:function(next,data,done){
   var candidate=data?.stories?.[next.id], sentences=t(next.text);
   var valid=Array.isArray(candidate)&&candidate.length===2&&candidate[0]?.kind==='evidence'&&candidate[1]?.kind==='inference'&&Array.isArray(sentences)&&Number.isInteger(candidate[0].sentence)&&candidate[0].sentence>=0&&candidate[0].sentence<sentences.length&&Array.isArray(candidate[1].choices)&&candidate[1].choices.length===3&&Number.isInteger(candidate[1].answer)&&candidate[1].answer>=0&&candidate[1].answer<3;
@@ -72,4 +72,5 @@ window.FonoStages={
  },
  clear:clear
 };
+return apiExport;
 })();
