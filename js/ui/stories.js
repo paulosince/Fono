@@ -18,8 +18,9 @@ import { State } from '../core/state.js';
   var SWIPE_MIN = 60;        // px, or 22% of the card width, whichever is larger
   var FLY_MS = 300;          // keep in sync with .deck-card.flying in the CSS
 
-  var data = null;
+
   var state = State.register('stories', {
+    catalog: null,
     lang: 'en',
     animations: true,
     order: [],        // story indexes; order[0] is the top of the deck
@@ -47,7 +48,7 @@ import { State } from '../core/state.js';
     loadError: document.getElementById('load-error')
   };
 
-  var cards = []; // deck card elements, indexed like data.stories
+  var cards = []; // deck card elements, indexed like state.catalog.stories
   var dots = [];
   var storyTransition = null;
   var historyClosing = false;
@@ -56,11 +57,11 @@ import { State } from '../core/state.js';
   // ---------- Helpers ----------
 
   function t(key) {
-    return (data.ui[state.lang] && data.ui[state.lang][key]) || data.ui[data.defaultLanguage][key] || '';
+    return (state.catalog.ui[state.lang] && state.catalog.ui[state.lang][key]) || state.catalog.ui[state.catalog.defaultLanguage][key] || '';
   }
 
   function tr(field) {
-    return field[state.lang] || field[data.defaultLanguage];
+    return field[state.lang] || field[state.catalog.defaultLanguage];
   }
 
   function shuffle(list) {
@@ -122,7 +123,7 @@ import { State } from '../core/state.js';
     el.pagination.setAttribute('aria-label', ({ en: 'Story navigation', pt: 'Navegação entre histórias', it: 'Navigazione tra le storie' })[state.lang] || 'Story navigation');
     document.title = 'FonoMundi — ' + t('chooseStory');
 
-    var active = data.languages.find(function (lang) { return lang.code === state.lang; });
+    var active = state.catalog.languages.find(function (lang) { return lang.code === state.lang; });
     var trigger = el.langs.querySelector('.lang-trigger');
     if (trigger && active) { trigger.querySelector('.flag-front').src = active.flag; trigger.setAttribute('aria-label', active.label + ' — ' + el.langs.getAttribute('aria-label')); }
     var buttons = el.langs.querySelectorAll('.lang');
@@ -148,7 +149,7 @@ import { State } from '../core/state.js';
     el.langs.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { toggle(false); trigger.focus(); e.stopPropagation(); } });
     el.langs.appendChild(trigger);
     el.langs.appendChild(menu);
-    data.languages.forEach(function (lang) {
+    state.catalog.languages.forEach(function (lang) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lang';
@@ -168,7 +169,7 @@ import { State } from '../core/state.js';
 
   function buildDeck() {
     el.deck.textContent = '';
-    cards = data.stories.map(function (story, index) {
+    cards = state.catalog.stories.map(function (story, index) {
       var card = document.createElement('div');
       card.className = 'card card-back deck-card';
       card.setAttribute('role', 'button');
@@ -200,7 +201,7 @@ import { State } from '../core/state.js';
       el.deck.appendChild(card);
       return card;
     });
-    state.order = data.stories.map(function (_, i) { return i; });
+    state.order = state.catalog.stories.map(function (_, i) { return i; });
     buildPagination();
     updateDeckLabels();
     layoutDeck();
@@ -208,7 +209,7 @@ import { State } from '../core/state.js';
 
   function buildPagination() {
     el.pagination.textContent = '';
-    dots = data.stories.map(function (_, index) {
+    dots = state.catalog.stories.map(function (_, index) {
       var dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'deck-dot';
@@ -230,7 +231,7 @@ import { State } from '../core/state.js';
 
   function updateDeckLabels() {
     cards.forEach(function (card, index) {
-      var story = data.stories[index];
+      var story = state.catalog.stories[index];
       card.setAttribute('aria-label', tr(story.title));
       card.querySelector('.card-caption span').textContent = tr(story.title);
       var img = card.querySelector('img');
@@ -513,7 +514,7 @@ import { State } from '../core/state.js';
     var card = cards[index];
     var from = card.getBoundingClientRect();
     var animate = !fromHistory && state.animations && from.width > 0 && from.height > 0;
-    var story = data.stories[index];
+    var story = state.catalog.stories[index];
     state.story = story;
     if (!FonoEditor?.isPreview()) FonoProfile?.remember(story.id);
     state.optionOrder = shuffle(story.options.map(function (o) { return o.id; }));
@@ -533,12 +534,12 @@ import { State } from '../core/state.js';
 
   if (FonoEditor) {
     FonoEditor.storyTitle = function (id) {
-      var s = data?.stories?.find(function (item) { return item.id === id; });
+      var s = state.catalog?.stories?.find(function (item) { return item.id === id; });
       return s ? tr(s.title) : id;
     };
     FonoEditor.closeStoryPreview = function () { if (state.story) showDeck(); };
     FonoEditor.openStoryPreview = function (id, release) {
-      var index = data?.stories?.findIndex(function (item) { return item.id === id; }) ?? -1;
+      var index = state.catalog?.stories?.findIndex(function (item) { return item.id === id; }) ?? -1;
       if (index < 0 || state.story || !cards[index]) return false;
       FonoEditor.setPreview(release);
       openStory(index, true);
@@ -583,7 +584,7 @@ import { State } from '../core/state.js';
   var LANGUAGE_KEY = 'fonomundi.language';
 
   function supportedLanguage(code) {
-    return data.languages.some(function (lang) { return lang.code === code; });
+    return state.catalog.languages.some(function (lang) { return lang.code === code; });
   }
 
   // Infer a likely language from the device's regional timezone, without
@@ -615,7 +616,7 @@ import { State } from '../core/state.js';
       var code = String(preferences[i]).toLowerCase().split(/[-_]/)[0];
       if (supportedLanguage(code)) return code;
     }
-    return data.defaultLanguage;
+    return state.catalog.defaultLanguage;
   }
 
   function setLang(code) {
@@ -641,7 +642,7 @@ import { State } from '../core/state.js';
   }
 
   function updateProfileStories() {
-    if (data) FonoProfile?.setStories(data.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
+    if (state.catalog) FonoProfile?.setStories(state.catalog.stories.map(function (s) { return { id: s.id, title: tr(s.title) }; }));
   }
 
   // ---------- Confetti (JS creates pieces, CSS animates them) ----------
@@ -672,7 +673,7 @@ import { State } from '../core/state.js';
   // ---------- Init ----------
 
   function init(json) {
-    data = json;
+    state.catalog = json;
     state.lang = initialLanguage();
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateMotion() { setAnimations(!(motion && motion.matches) && !FonoProfile?.reducesMotion()); }
@@ -690,7 +691,7 @@ import { State } from '../core/state.js';
     FonoProfile?.connect({
       language: setLang, motion: updateMotion,
       resume: function (id) {
-        var index = data.stories.findIndex(function (s) { return s.id === id; });
+        var index = state.catalog.stories.findIndex(function (s) { return s.id === id; });
         if (index < 0 || state.story || state.busy) return;
         try { history.pushState({ fonomundiStory: index }, '', location.href); } catch (_) {}
         openStory(index, true);
@@ -705,7 +706,7 @@ import { State } from '../core/state.js';
       var index = storyHistoryIndex(event.state);
       if (index === -1) {
         showDeck();
-      } else if (state.story !== data.stories[index]) {
+      } else if (state.story !== state.catalog.stories[index]) {
         showDeck();
         openStory(index, true);
       }
