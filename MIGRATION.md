@@ -24,7 +24,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **03.01** Criar singleton
 - [x] **03.02** Definir esquema completo
 - [ ] **03.03** Encapsular dados e mutações
-- [ ] **03.04** Autenticação e autorização
+- [x] **03.04** Autenticação e autorização
 - [x] **03.05** Navegação
 - [x] **03.06** Histórias e atividades
 - [ ] **03.07** Perfil e progresso
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 18/70. Produção não alterada.
+Total: 19/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -121,3 +121,5 @@ Total: 18/70. Produção não alterada.
 03.06: story catalog and activity stage fields migrated to singleton; nested observation, derived state deduplication and browser validation remain pending.
 
 03.05: navigation section, dock pending, story open and deck error migrated; animation handles and queues remain private; derived state and runtime verification pending.
+
+03.04: shared session user and role; editor token and identity generation guard remain private; session lifecycle status and authenticated regression pending.
