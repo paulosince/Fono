@@ -262,6 +262,7 @@ export const FonoProfile = (function () {
         if (new URL(location.href).searchParams.get('perfil')==='previa') select('profile',false);
       }
     },
+    refreshSessionView() { paint(); },
     setUser(next) {
       if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; }
       session.user=next; paint();
