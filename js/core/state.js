@@ -31,6 +31,27 @@
     try { return fn(); }
     finally { depth--; flush(); }
   }
+  // Component-owned subscription scope. Disposal is idempotent.
+  function scope() {
+    const disposers = new Set();
+    let disposed = false;
+    return Object.freeze({
+      subscribe(name, key, fn) {
+        if (disposed) throw new Error('Subscription scope disposed');
+        if (typeof fn !== 'function') throw new TypeError('Subscriber must be a function');
+        // Unique wrapper keeps identical callbacks independently owned.
+        const unsubscribe = subscribe(name, key, (...args) => fn(...args));
+        const stop = () => { unsubscribe(); disposers.delete(stop); };
+        disposers.add(stop);
+        return stop;
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        for (const stop of [...disposers]) stop();
+      }
+    });
+  }
   function register(name, initial) {
     if (Object.hasOwn(slices, name)) throw new Error('Duplicate state slice: '+name);
     const proxy = new Proxy(initial, {
@@ -53,4 +74,4 @@
     set.add(fn);
     return () => { set.delete(fn); if (!set.size && listeners.get(path) === set) listeners.delete(path); };
   }
-export const State = Object.freeze({register, subscribe, batch, get: name => slices[name]});
+export const State = Object.freeze({register, subscribe, batch, scope, get: name => slices[name]});
