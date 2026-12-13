@@ -19,7 +19,7 @@
       },
       set:reject, deleteProperty:reject, defineProperty:reject, setPrototypeOf:reject, preventExtensions:reject
     });
-    views.set(value,view); return view;
+    views.set(value,view); raw.set(view,raw.get(value)||value); return view;
   }
   function update(name, key, value) {
     const slice = slices[name];
@@ -127,4 +127,4 @@
     set.add(fn);
     return () => { set.delete(fn); if (!set.size && listeners.get(path) === set) listeners.delete(path); };
   }
-export const State = Object.freeze({register, subscribe, batch, scope, update, get: name => readonly(slices[name])});
+export const State = Object.freeze({register, subscribe, batch, scope, update, same: (a,b) => Object.is(raw.get(a)||a,raw.get(b)||b), get: name => readonly(slices[name])});
