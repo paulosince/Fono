@@ -72,15 +72,15 @@ export const FonoProfile = (function () {
       legal:'Privacy e condizioni', privacy:'Informativa sulla privacy', terms:'Condizioni d’uso'
     }
   };
-  let role = null, user = null;
+  const session = State.register('session', {user:null,role:null});
   let stories = [], callbacks = {}, avatarKey = null, firstActivation = true;
   let moving = null, queued = null;
   const sessionProgress = new Map();
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
-  function enabled() { return !!user && (role === 'author' || role === 'reviewer'); }
+  function enabled() { return !!session.user && (session.role === 'author' || session.role === 'reviewer'); }
   function reduced() { return read(motionKey) === '1'; }
-  function progressKey() { return 'fonomundi.deviceProgress.v1.' + user.id; }
+  function progressKey() { return 'fonomundi.deviceProgress.v1.' + session.user.id; }
   function progress() {
     const key = progressKey();
     if (sessionProgress.has(key)) return sessionProgress.get(key);
@@ -97,13 +97,13 @@ export const FonoProfile = (function () {
     write(progressKey(),JSON.stringify(state));
   }
   function fillAvatar(el) {
-    const name = user.name || user.email || '?';
+    const name = session.user.name || session.user.email || '?';
     const fallback = document.createElement('span');
     fallback.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || '?';
     el.replaceChildren(fallback);
-    if (!user.image) return;
+    if (!session.user.image) return;
     try {
-      const url = new URL(user.image);
+      const url = new URL(session.user.image);
       if (url.protocol !== 'https:') return;
       const img = new Image();
       img.alt = ''; img.referrerPolicy = 'no-referrer';
@@ -140,10 +140,10 @@ export const FonoProfile = (function () {
     }
     text('editor-profile',l.admin);
     text('editor-invite',l.invite);
-    text('profile-name',user.name || user.email || l.account);
-    text('profile-email',user.name ? user.email || '' : '');
-    text('profile-verified',user.emailVerified === true ? '✓ ' + l.verified : l.unverified);
-    const date = user.createdAt ? new Date(user.createdAt) : null;
+    text('profile-name',session.user.name || session.user.email || l.account);
+    text('profile-email',session.user.name ? session.user.email || '' : '');
+    text('profile-verified',session.user.emailVerified === true ? '✓ ' + l.verified : l.unverified);
+    const date = session.user.createdAt ? new Date(session.user.createdAt) : null;
     const validDate = date && Number.isFinite(date.getTime());
     byId('profile-created-row').hidden = !validDate;
     if (validDate) {
@@ -151,7 +151,7 @@ export const FonoProfile = (function () {
       time.dateTime = date.toISOString();
       time.textContent = new Intl.DateTimeFormat(lang==='pt'?'pt-BR':lang,{dateStyle:'medium'}).format(date);
     }
-    const nextAvatarKey = JSON.stringify([user.id,user.name,user.email,user.image]);
+    const nextAvatarKey = JSON.stringify([session.user.id,session.user.name,session.user.email,session.user.image]);
     if (avatarKey !== nextAvatarKey) {
       avatarKey = nextAvatarKey;
       fillAvatar(byId('profile-avatar')); fillAvatar(profileTab.querySelector('.nav-icon'));
@@ -188,7 +188,7 @@ export const FonoProfile = (function () {
     if (active && account.parentNode !== host) {
       if (dialog.open) dialog.close();
       const status = byId('account-status');
-      if (status.textContent === (user.email || user.name)) status.textContent = '';
+      if (status.textContent === (session.user.email || session.user.name)) status.textContent = '';
       host.append(account);
     }
     if (!active && account.parentNode !== dialog) dialog.append(account);
@@ -248,7 +248,7 @@ export const FonoProfile = (function () {
   const apiExport = {
     enabled, outsideDeck:()=>enabled()&&navigation.section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next, keepPending=false) {
-      role=next;
+      session.role=next;
       if (!keepPending) {
         navigation.dockPending=false;
         root.classList.remove('profile-dock-boot');
@@ -263,8 +263,8 @@ export const FonoProfile = (function () {
       }
     },
     setUser(next) {
-      if (user && next?.id!==user.id) { cancelMovement(); role=null; navigation.section='stories'; }
-      user=next; paint();
+      if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; }
+      session.user=next; paint();
     },
     setStories(next) { stories=next; render(); },
     setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
