@@ -1,0 +1,16 @@
+/* Spatial layer contract. Values preserve existing stacking contexts. */
+:root {
+  --layer-brand-splash: 100;
+  --layer-story-flip: 90;
+  --layer-confetti: 50;
+  --layer-dock: 45;
+  --layer-language-menu: 45;
+  --layer-header: 40;
+  --layer-deck-front: 30;
+  --layer-deck-middle: 20;
+  --layer-deck-back: 10;
+  --layer-story-nav: 5;
+  --layer-card-outline: 2;
+  --layer-local-front: 1;
+  --layer-local-base: 0;
+}
