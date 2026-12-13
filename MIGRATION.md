@@ -56,7 +56,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 ## 06 — Arquitetura espacial
 
 - [x] **06.01** App Shell
-- [ ] **06.02** Camadas
+- [x] **06.02** Camadas
 - [ ] **06.03** Gerenciamento espacial
 - [ ] **06.04** Separar navegação e transições
 - [ ] **06.05** CSS quando equivalente
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 37/70. Produção não alterada.
+Total: 38/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -161,3 +161,5 @@ Total: 37/70. Produção não alterada.
 05.09: editor section reconciliation and focus/scroll restoration implemented for retained nodes. Changed groups still rebuild; browser identity, focus and scroll tests pending. Revision 49.
 
 06.01: extracted App Shell projection of existing panes, dock and account surface; markup and CSS unchanged. Story engine retains deck visibility ownership until spatial coordination phase. Runtime validation pending. Revision 50.
+
+06.02: named CSS spatial layers preserve existing numeric z-index values and stacking contexts; native dialogs remain in browser top layer. Runtime validation pending. Cache revision 51.
