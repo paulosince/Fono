@@ -23,7 +23,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 
 - [x] **03.01** Criar singleton
 - [x] **03.02** Definir esquema completo
-- [ ] **03.03** Encapsular dados e mutações
+- [x] **03.03** Encapsular dados e mutações
 - [x] **03.04** Autenticação e autorização
 - [x] **03.05** Navegação
 - [x] **03.06** Histórias e atividades
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 23/70. Produção não alterada.
+Total: 24/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -133,3 +133,5 @@ Total: 23/70. Produção não alterada.
 03.10: connectivity slice initialized and updated on online/offline/pageshow; sync status uninitialized and pending count unknown until phase 09. Module/cache revision aligned to 39; no new remote writes. Browser tests pending.
 
 03.11 partial: profile story projection now derived from canonical catalog; motion and editor identity derivations still pending.
+
+03.03: read-only shared views and explicit cross-module field updates implemented; registration owner retains mutable handle. Raw input alias isolation and nested mutation notifications remain for 04.01; runtime tests pending.
