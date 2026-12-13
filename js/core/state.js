@@ -3,6 +3,29 @@
   'use strict';
   const slices = Object.create(null);
   const listeners = new Map();
+  const views = new WeakMap();
+  function readonly(value) {
+    if (!value || typeof value !== 'object') return value;
+    const proto = Object.getPrototypeOf(value);
+    if (!Array.isArray(value) && proto !== Object.prototype && proto !== null) throw new TypeError('State views require plain data');
+    if (views.has(value)) return views.get(value);
+    const reject = () => { throw new TypeError('Read-only state view'); };
+    const view = new Proxy(value, {
+      get(target,key,receiver) { return readonly(Reflect.get(target,key,receiver)); },
+      getOwnPropertyDescriptor(target,key) {
+        const d = Reflect.getOwnPropertyDescriptor(target,key);
+        if (d && 'value' in d && d.configurable) d.value = readonly(d.value);
+        return d;
+      },
+      set:reject, deleteProperty:reject, defineProperty:reject, setPrototypeOf:reject, preventExtensions:reject
+    });
+    views.set(value,view); return view;
+  }
+  function update(name, key, value) {
+    const slice = slices[name];
+    if (!slice || !Object.hasOwn(slice,key)) throw new Error('Unknown state field: '+name+'.'+key);
+    slice[key] = value;
+  }
   let depth = 0, flushing = false;
   const pending = new Map();
   function flush() {
@@ -14,7 +37,7 @@
         pending.clear();
         for (const [path, change] of changes) {
           if (Object.is(change.previous, change.value)) continue;
-          for (const fn of [...(listeners.get(path) || [])]) fn(change.value, change.previous);
+          for (const fn of [...(listeners.get(path) || [])]) fn(readonly(change.value), readonly(change.previous));
         }
       }
     } finally { flushing = false; }
@@ -74,4 +97,4 @@
     set.add(fn);
     return () => { set.delete(fn); if (!set.size && listeners.get(path) === set) listeners.delete(path); };
   }
-export const State = Object.freeze({register, subscribe, batch, scope, get: name => slices[name]});
+export const State = Object.freeze({register, subscribe, batch, scope, update, get: name => readonly(slices[name])});
