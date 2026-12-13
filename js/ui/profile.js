@@ -80,7 +80,8 @@ export const FonoProfile = (function () {
   function read(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
   function enabled() { return !!session.user && (session.role === 'author' || session.role === 'reviewer'); }
-  function reduced() { return read(motionKey) === '1'; }
+  const preferences = State.register('preferences', {lang:root.lang || 'en', animations:true, reducedMotion:read(motionKey)==='1', systemReducedMotion:motionMedia.matches});
+  function reduced() { return preferences.reducedMotion; }
   function progressKey() { return 'fonomundi.deviceProgress.v1.' + session.user.id; }
   function progress() {
     const key = progressKey();
@@ -114,7 +115,7 @@ export const FonoProfile = (function () {
   }
   function text(id, value) { byId(id).textContent = value; }
   function render() {
-    const lang = root.lang, l = words[lang] || words.en;
+    const lang = preferences.lang, l = words[lang] || words.en;
     nav.setAttribute('aria-label',l.nav);
     const c = copy[lang] || copy.en;
     for (const id of order) tabs[id].querySelector('.nav-text').textContent = id==='profile'?l.profile:c[id];
@@ -128,9 +129,9 @@ export const FonoProfile = (function () {
     ]) text('profile-'+id,l[key]);
     byId('profile-language').value = words[lang] ? lang : 'en';
     const motion = byId('profile-motion');
-    motion.checked = reduced() || motionMedia.matches;
-    motion.disabled = motionMedia.matches;
-    text('profile-motion-note',motionMedia.matches ? l.system : '');
+    motion.checked = reduced() || preferences.systemReducedMotion;
+    motion.disabled = preferences.systemReducedMotion;
+    text('profile-motion-note',preferences.systemReducedMotion ? l.system : '');
     if (!enabled()) {
       text('profile-name',''); text('profile-email',''); text('profile-created',''); text('profile-verified','');
       byId('profile-created').removeAttribute('datetime');
@@ -214,7 +215,7 @@ export const FonoProfile = (function () {
     if (next===navigation.section) return;
     const from=navigation.section, offset=window.scrollY, width=viewport.clientWidth;
     const dir = Math.sign(order.indexOf(next)-order.indexOf(from));
-    const animate = enabled() && !navigation.storyOpen && width && !reduced() && !motionMedia.matches &&
+    const animate = enabled() && !navigation.storyOpen && width && !reduced() && !preferences.systemReducedMotion &&
       typeof viewport.animate==='function' && !panes[from].hidden && !(next==='stories' && navigation.deckError);
     navigation.section=next;
     if (animate) moving={from,animations:[]};
@@ -237,7 +238,7 @@ export const FonoProfile = (function () {
   }
   for (const id of order) tabs[id].addEventListener('click',()=>select(id));
   byId('profile-language').addEventListener('change',e=>callbacks.language?.(e.target.value));
-  byId('profile-motion').addEventListener('change',e=>{write(motionKey,e.target.checked?'1':'0');callbacks.motion?.();});
+  byId('profile-motion').addEventListener('change',e=>{preferences.reducedMotion=e.target.checked;write(motionKey,e.target.checked?'1':'0');callbacks.motion?.();});
   byId('profile-resume').addEventListener('click',()=>{
     if (!enabled() || !progress().last) return;
     const id = progress().last;
@@ -245,7 +246,7 @@ export const FonoProfile = (function () {
     byId('back').focus({preventScroll:true});
   });
   new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['lang']});
-  motionMedia.addEventListener?.('change',render);
+  motionMedia.addEventListener?.('change',()=>{preferences.systemReducedMotion=motionMedia.matches;render();});
   const apiExport = {
     enabled, outsideDeck:()=>enabled()&&navigation.section!=='stories', showProfile:()=>select('profile'), showStories:focus=>select('stories',focus),
     setRole(next, keepPending=false) {
