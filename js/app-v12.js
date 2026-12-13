@@ -342,6 +342,8 @@
     el.title.textContent = tr(story.title);
     renderOptions();
     renderFeedback();
+    document.getElementById('story-preview-label').hidden = !window.FonoEditor?.isPreview();
+    window.FonoStages?.mount(story, window.FonoEditor?.getRelease(), state.solved);
   }
 
   function renderOptions() {
@@ -419,6 +421,7 @@
       markWrong(btn, true);
     }
     renderFeedback();
+    if (state.solved) window.FonoStages?.firstCorrect();
   }
 
   // Original card and expanded story are opposite faces of one 3D object.
@@ -521,6 +524,21 @@
     if (animate) flipToStory(card, from);
   }
 
+  if (window.FonoEditor) {
+    window.FonoEditor.storyTitle = function (id) {
+      var s = data?.stories?.find(function (item) { return item.id === id; });
+      return s ? tr(s.title) : id;
+    };
+    window.FonoEditor.closeStoryPreview = function () { if (state.story) showDeck(); };
+    window.FonoEditor.openStoryPreview = function (id, release) {
+      var index = data?.stories?.findIndex(function (item) { return item.id === id; }) ?? -1;
+      if (index < 0 || state.story || !cards[index]) return false;
+      window.FonoEditor.setPreview(release);
+      openStory(index, true);
+      return state.story?.id === id;
+    };
+  }
+
   function storyHistoryIndex(entry) {
     var index = entry && entry.fonomundiStory;
     return Number.isInteger(index) && index >= 0 && index < cards.length ? index : -1;
@@ -540,6 +558,8 @@
     if (!state.story) return;
     finishStoryTransition();
     state.story = null;
+    window.FonoEditor?.setPreview(null);
+    window.FonoStages?.clear();
     clearConfetti();
     el.storyView.hidden = true;
     el.deckView.hidden = false;

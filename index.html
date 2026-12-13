@@ -16,6 +16,7 @@
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles-v12.css?v=26">
   <link rel="stylesheet" href="css/legal-v1.css">
+  <link rel="stylesheet" href="css/editor-v1.css">
 </head>
 <body>
   <div class="brand-splash" id="brand-splash" hidden aria-hidden="true">
@@ -60,8 +61,16 @@
     <h2 id="account-title">Your account</h2>
     <button type="button" id="account-google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.5l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.9a12 12 0 0 1 0-7.8v-5.3H5.8a20 20 0 0 0 0 18.4z"/><path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3.1l5.9-5.9A19.5 19.5 0 0 0 24 4 20 20 0 0 0 5.8 14.8l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg><span>Continue with Google</span></button>
     <div class="account-divider"><span id="account-or">or</span></div><form id="account-email"><input type="email" name="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><button type="submit">Send sign-in link</button></form>
+    <button type="button" id="editor-invite" class="editor-button" hidden>Meu link de convite</button>
+    <div id="editor-invite-box"></div>
+    <button type="button" id="editor-profile" class="editor-button" hidden>Administração</button>
     <button type="button" id="account-logout" hidden>Sign out</button>
     <p id="account-status" role="status"></p>
+  </dialog>
+  <dialog id="editor-dialog" class="editor-dialog" aria-labelledby="editor-title-heading">
+    <header class="editor-header"><h2 id="editor-title-heading">Administração</h2><button type="button" id="editor-close" class="editor-button">Fechar</button></header>
+    <p id="editor-status" role="status" aria-live="polite"></p>
+    <div id="editor-content"></div>
   </dialog>
   <main id="main">
     <section id="deck-view" class="view deck-view">
@@ -73,6 +82,7 @@
         <img class="deck-hint-gesture" src="assets/icons/deslizar-cards.svg" width="44" height="37" alt="" aria-hidden="true">
         <span data-ui="deckHint"></span>
       </p>
+      <button type="button" id="editor-home" class="editor-button" hidden>Administração</button>
     </section>
 
     <section id="story-view" class="view story-view" hidden>
@@ -88,9 +98,14 @@
       <article class="story-sheet">
         <div class="story-reading">
           <p class="story-text" id="story-text"></p>
-          <h2 class="question-pill" data-ui="question"></h2>
-          <div class="options" id="options"></div>
-          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <p class="story-preview-label" id="story-preview-label" hidden>Prévia privada</p>
+          <h2 class="story-stage-heading" id="story-idea-heading" hidden></h2>
+          <div id="story-idea-body">
+            <h2 class="question-pill" data-ui="question"></h2>
+            <div class="options" id="options"></div>
+            <p class="feedback" id="feedback" aria-live="polite"></p>
+          </div>
+          <div id="story-stages"></div>
         </div>
       </article>
     </section>
@@ -105,7 +120,9 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/app-v12.js?v=21"></script>
-  <script src="js/account-v1.js?v=23"></script>
+  <script src="js/editor-v1.js"></script>
+  <script src="js/story-stages-v1.js"></script>
+  <script src="js/app-v12.js?v=27"></script>
+  <script src="js/account-v1.js?v=27"></script>
 </body>
 </html>
