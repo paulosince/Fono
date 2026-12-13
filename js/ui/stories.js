@@ -1,8 +1,8 @@
-import { mountDeck } from './components/deck.js?v=46';
-import { mountLanguageSelector } from './components/language-selector.js?v=46';
-import { FonoStages } from './story-stages.js?v=46';
-import { FonoEditor } from './editor.js?v=46';
-import { FonoProfile } from './profile.js?v=46';
+import { mountDeck } from './components/deck.js?v=47';
+import { mountLanguageSelector } from './components/language-selector.js?v=47';
+import { FonoStages } from './story-stages.js?v=47';
+import { FonoEditor } from './editor.js?v=47';
+import { FonoProfile } from './profile.js?v=47';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
