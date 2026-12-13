@@ -1,6 +1,6 @@
-import { mountEditorView } from './components/editor-view.js?v=48';
+import { mountEditorView } from './components/editor-view.js?v=49';
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=48';
+import { FonoProfile } from './profile.js?v=49';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
@@ -45,7 +45,7 @@ const captured=captureInvite();
 function showRole(val,keepDock=false){
  ui.profile.hidden=!val;FonoProfile?.setRole(val,keepDock);
  if(!val&&ui.dialog.open)ui.dialog.close();
- if(!val){ui.content.replaceChildren();ui.status.textContent='';}
+ if(!val){editorView.reset();ui.status.textContent='';}
 }
 function clear(keepDock=false){generation++;credentialOwner=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
