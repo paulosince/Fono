@@ -1,7 +1,7 @@
-import { mountLanguageSelector } from './components/language-selector.js?v=42';
-import { FonoStages } from './story-stages.js?v=42';
-import { FonoEditor } from './editor.js?v=42';
-import { FonoProfile } from './profile.js?v=42';
+import { mountLanguageSelector } from './components/language-selector.js?v=43';
+import { FonoStages } from './story-stages.js?v=43';
+import { FonoEditor } from './editor.js?v=43';
+import { FonoProfile } from './profile.js?v=43';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
