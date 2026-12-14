@@ -68,7 +68,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **07.02** Design tokens
 - [x] **07.03** Separar estilos
 - [x] **07.04** Eliminar redundâncias
-- [ ] **07.05** Eliminar paliativos sem mudar comportamento
+- [x] **07.05** Eliminar paliativos sem mudar comportamento
 
 ## 08 — Domínio e infraestrutura
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 46/70. Produção não alterada.
+Total: 47/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -169,3 +169,5 @@ Total: 46/70. Produção não alterada.
 06.04–06.06: pane motion, CSS-driven story flip and card pointer gestures extracted. Existing CSS transitions retained; WAAPI retained for dynamic geometry where equivalence not demonstrated. Gesture/animation regression pending in 10.04. Revision 53.
 
 07.01–07.04: lexical inventory, global tokens, ordered CSS split, unconditional dock/account redundancy removal. 07.05 remains pending: role-dependent legal footer and boot behavior require a verified equivalent solution. Cache revision 54. Browser regression pending.
+
+07.05: public legal footer visibility projected by App Shell and provisional dock bootstrap. Profile links unchanged; public footer restored when dock hint and authorized role are absent. Browser regression pending. Revision 55.
