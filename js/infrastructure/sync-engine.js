@@ -4,7 +4,7 @@ export function createSyncEngine({currentOwner,send,onStatus=()=>{}}){
  async function drain(owner){
   onStatus('syncing');
   try{
-   const operations=await listPending(owner);
+   const operations=(await listPending(owner)).sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id));
    for(const op of operations){
     if(currentOwner()!==owner)return;
     const receipt=await send(op);
@@ -18,7 +18,7 @@ export function createSyncEngine({currentOwner,send,onStatus=()=>{}}){
  return Object.freeze({flush(){
   const owner=currentOwner();
   if(!owner)return Promise.resolve();
-  if(running)return running;
+  if(running)return running.then(()=>currentOwner()===owner?this.flush():undefined);
   running=drain(owner).finally(()=>{running=null;});
   return running;
  }});
