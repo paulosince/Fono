@@ -72,10 +72,10 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 
 ## 08 — Domínio e infraestrutura
 
-- [ ] **08.01** Isolar regras de negócio
-- [ ] **08.02** Centralizar APIs
-- [ ] **08.03** Isolar Neon Auth
-- [ ] **08.04** Erros e operações assíncronas
+- [x] **08.01** Isolar regras de negócio
+- [x] **08.02** Centralizar APIs
+- [x] **08.03** Isolar Neon Auth
+- [x] **08.04** Erros e operações assíncronas
 - [ ] **08.05** Segurança e condições de corrida
 
 ## 09 — PWA
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 47/70. Produção não alterada.
+Total: 51/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -171,3 +171,5 @@ Total: 47/70. Produção não alterada.
 07.01–07.04: lexical inventory, global tokens, ordered CSS split, unconditional dock/account redundancy removal. 07.05 remains pending: role-dependent legal footer and boot behavior require a verified equivalent solution. Cache revision 54. Browser regression pending.
 
 07.05: public legal footer visibility projected by App Shell and provisional dock bootstrap. Profile links unchanged; public footer restored when dock hint and authorized role are absent. Browser regression pending. Revision 55.
+
+08.01–08.04: extracted streak domain logic, editor/auth HTTP transport, SDK initialization, shared HTTP error and async control helper. 08.05 remains open: logout epoch and visit guards added, but complete stale-operation/security audit and tests pending. Revision 56.
