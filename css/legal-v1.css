@@ -12,3 +12,6 @@
 .legal-card h2{font-size:1.22rem;margin:1.6em 0 .45em}
 .legal-card p{margin:.6em 0}
 .legal-card .legal-date{font-size:.875rem;color:#55605a;margin:1em 0 1.6em}
+
+/* Honor semantic visibility despite the footer's flex layout. */
+.legal-links[hidden]{display:none}
