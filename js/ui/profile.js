@@ -1,8 +1,8 @@
 import { persistLocal, hydrateLocal } from '../infrastructure/local-persistence.js?v=58';
-import { createPaneTransition } from './components/pane-transition.js?v=56';
-import { mountAppShell } from './components/app-shell.js?v=56';
-import { mountProfileView } from './components/profile-view.js?v=56';
-import { mountTabBar } from './components/tab-bar.js?v=56';
+import { createPaneTransition } from './components/pane-transition.js?v=58';
+import { mountAppShell } from './components/app-shell.js?v=58';
+import { mountProfileView } from './components/profile-view.js?v=58';
+import { mountTabBar } from './components/tab-bar.js?v=58';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
