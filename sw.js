@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-refactor-v61';
+var CACHE_VERSION = 'fono-refactor-v62';
 
 var APP_SHELL = [
   './',
@@ -21,6 +21,7 @@ var APP_SHELL = [
   'js/infrastructure/sync-engine.js',
   'js/infrastructure/outbox.js',
   'js/infrastructure/progress-api.js',
+  'js/infrastructure/progress-sync.js',
   'js/infrastructure/async.js?v=56',
   'js/domain/progress-merge.js',
   'js/infrastructure/database.js?v=57',
