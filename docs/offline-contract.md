@@ -9,3 +9,5 @@ Replace the device-only progress promise with transparent disclosure of actual l
 ## Synchronization protocol draft
 
 Client sends operation ID, type and progress payload through authenticated transport. Server derives owner from session, validates story IDs, atomically deduplicates operation ID per owner and merges completed IDs by union. Last opened story follows server acceptance order (not necessarily chronological user action across offline devices). Receipt must contain matching ID and accepted=true; client retains unacknowledged operations. Account changes stop the drain. Deletion requires a separate tombstone/version protocol before replay is enabled. Transport and server implementation remain pending.
+
+Deployment gate: REMOTE_PROGRESS_ENABLED remains false until backend deployment, privacy disclosure, authenticated integration and cross-account tests. The composed controller is not mounted yet. Remote reads must reconcile with unsent local writes; session changes must invalidate pending reads.
