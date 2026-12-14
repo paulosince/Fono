@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-refactor-v59';
+var CACHE_VERSION = 'fono-refactor-v60';
 
 var APP_SHELL = [
   './',
@@ -17,6 +17,10 @@ var APP_SHELL = [
   'css/header-controls.css?v=54',
   'css/account.css?v=54',
   'js/core/state.js',
+  'js/infrastructure/sync-lifecycle.js',
+  'js/infrastructure/sync-engine.js',
+  'js/infrastructure/outbox.js',
+  'js/domain/progress-merge.js',
   'js/infrastructure/database.js?v=57',
   'js/infrastructure/local-persistence.js?v=58',
   'js/domain/progress.js?v=58',
@@ -95,4 +99,12 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(CACHE_VERSION);
   return await cache.match(req)||fetch(req);
  })());
+});
+
+// No credentials are persisted in the worker. Wake authenticated open clients only.
+self.addEventListener('sync',event=>{
+ if(event.tag!=='fono-progress-sync')return;
+ event.waitUntil(self.clients.matchAll({type:'window'}).then(clients=>{
+  for(const client of clients)client.postMessage({type:'fono-progress-sync-wake'});
+ }));
 });
