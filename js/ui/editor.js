@@ -1,9 +1,10 @@
-import { mountEditorView } from './components/editor-view.js?v=55';
+import { streak } from '../domain/progress.js?v=56';
+import { editorRequest } from '../infrastructure/editor-api.js?v=56';
+import { mountEditorView } from './components/editor-view.js?v=56';
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=55';
+import { FonoProfile } from './profile.js?v=56';
 export const FonoEditor = (function () {
 'use strict';
-const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
 const sessionState=State.get('session');
 const editorState=State.register('editor',{visited:'',published:null,preview:null});
@@ -12,16 +13,7 @@ let credentialOwner,token,generation=0,memoryProof=null;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
 function n(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
-async function api(path,body,publicRoute=false){
- const opt={credentials:'omit',cache:'no-store',headers:{accept:'application/json'}};
- if(!publicRoute){if(!token)throw Error('Entre novamente na sua conta.');opt.headers.authorization='Bearer '+token;}
- if(body!==undefined){opt.method='POST';opt.headers['content-type']='application/json';opt.body=JSON.stringify(body);}
- const res=await fetch(endpoint+path,opt);
- if(res.status===204)return null;
- const v=await res.json();
- if(!res.ok){const e=Error(v.error||'Não foi possível acessar.');e.status=res.status;throw e;}
- return v;
-}
+const api=(path,body,publicRoute=false)=>editorRequest(token,path,body,publicRoute);
 function pendingInvite(){
  let p=memoryProof;
  try{p=p||JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{}
@@ -75,13 +67,6 @@ async function observeSession(result,client){
 }
 const fmt=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 function formatDate(v){try{return fmt.format(new Date(v));}catch{return '—';}}
-function streak(days,today){
- const ordered=[...new Set(days||[])].sort(),set=new Set(ordered);
- const date=d=>Date.parse(d+'T00:00:00Z'), toIso=v=>new Date(v).toISOString().slice(0,10), step=86400000;
- let sum=0,best=0,prev;for(const d of ordered){const v=date(d);sum=v-prev===step?sum+1:1;best=Math.max(best,sum);prev=v;}
- let current=0, x=date(today);if(!set.has(today))x-=step;while(Number.isFinite(x)&&set.has(toIso(x))){current++;x-=step;}
- return {current,best,total:ordered.length,last:ordered.at(-1)||null,ordered};
-}
 function section(title){const el=n('section','editor-card');if(title)el.append(n('h3',null,title));return el}
 function metric(label,value){const el=section();el.classList.add('editor-metric');el.append(n('span',null,label),n('strong',null,value));return el}
 const statusLabels={new:'Novo',approved:'Publicado',returned:'Devolvido'};
