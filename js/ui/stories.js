@@ -1,3 +1,4 @@
+import { persistLocal, hydrateLocal } from '../infrastructure/local-persistence.js?v=58';
 import { bindCardDrag } from './components/card-gesture.js?v=56';
 import { createStoryTransition } from './components/story-transition.js?v=56';
 import { mountDeck } from './components/deck.js?v=56';
@@ -389,9 +390,12 @@ import { State } from '../core/state.js';
     return state.catalog.defaultLanguage;
   }
 
+  let languageRevision=0;
   function setLang(code) {
     if (!supportedLanguage(code)) return;
+    languageRevision++;
     try { localStorage.setItem(LANGUAGE_KEY, code); } catch (_) {}
+    void persistLocal('preferences',LANGUAGE_KEY,code).catch(()=>{});
     State.update('preferences','lang',code);
     renderUi();
     updateDeckLabels();
@@ -441,6 +445,9 @@ import { State } from '../core/state.js';
   function init(json) {
     state.catalog = json;
     State.update('preferences','lang',initialLanguage());
+    let legacy=null;try{const saved=localStorage.getItem(LANGUAGE_KEY);if(supportedLanguage(saved))legacy=saved;}catch{}
+    const revision=languageRevision;
+    void hydrateLocal('preferences',LANGUAGE_KEY,legacy,value=>{if(supportedLanguage(value))setLang(value);},()=>languageRevision===revision).catch(()=>{});
     function updateMotion() { setAnimations(animationsEnabled()); }
     updateMotion();
 
