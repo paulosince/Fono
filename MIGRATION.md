@@ -179,3 +179,5 @@ Total: 56/70. Produção não alterada.
 09.03–09.04: legacy language, motion and owner-scoped progress mirrored to IndexedDB; guarded hydration when legacy absent. Legacy storage retained as recovery source. Runtime tests and race audit pending. Revision 58.
 
 09.05: public allowlisted cache, exact asset keys and route-specific offline navigation fallback. Revision 59. Browser tests pending. Remote sync must preserve existing device-only progress promise; no remote endpoint invented.
+
+09.06: atomic progress/outbox storage and owner-scoped queue API implemented; producer integration and remote acknowledgement still pending, so task remains open.
