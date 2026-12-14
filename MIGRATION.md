@@ -82,8 +82,8 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 
 - [x] **09.01** IndexedDB
 - [x] **09.02** Esquema e versão
-- [ ] **09.03** Migrar dados elegíveis
-- [ ] **09.04** Hidratação
+- [x] **09.03** Migrar dados elegíveis
+- [x] **09.04** Hidratação
 - [ ] **09.05** Service Worker e Cache Storage
 - [ ] **09.06** Outbox
 - [ ] **09.07** Sincronização e conflitos
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 53/70. Produção não alterada.
+Total: 55/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -175,3 +175,5 @@ Total: 53/70. Produção não alterada.
 08.01–08.04: extracted streak domain logic, editor/auth HTTP transport, SDK initialization, shared HTTP error and async control helper. 08.05 remains open: logout epoch and visit guards added, but complete stale-operation/security audit and tests pending. Revision 56.
 
 09.01–09.02: versioned IndexedDB adapter and schema documented; no data migration yet. 08.05 additional generation guards and logout invalidation implemented; remains open pending security audit. Cache 57.
+
+09.03–09.04: legacy language, motion and owner-scoped progress mirrored to IndexedDB; guarded hydration when legacy absent. Legacy storage retained as recovery source. Runtime tests and race audit pending. Revision 58.
