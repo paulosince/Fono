@@ -2,7 +2,6 @@
 .deck-view { min-height: calc(100vh - var(--topbar-h) - 38px - var(--dock-space)); min-height: calc(100dvh - var(--topbar-h) - 38px - var(--dock-space) - env(safe-area-inset-top)); }
 .deck { --deck-w: clamp(145px,calc((100dvh - 260px) * 5 / 7),min(68vw,380px)); }
 .profile-preview-shell:not(.story-open) .topbar #account-button { visibility:hidden; }
-.profile-preview-shell #public-legal-links { display:none; }
 .profile-page-active #deck-view { display:none; }
 .profile-nav { position:fixed; z-index:var(--layer-dock); left:50%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%);
   padding:5px; display:grid;
