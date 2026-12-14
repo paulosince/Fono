@@ -3,7 +3,7 @@ import { mountAccountView } from './components/account-view.js?v=58';
 import { State } from '../core/state.js';
 import { FonoEditor } from './editor.js?v=58';
 import { FonoProfile } from './profile.js?v=58';
-import { createProgressSync } from '../infrastructure/progress-sync.js';
+import { REMOTE_PROGRESS_ENABLED, createProgressSync } from '../infrastructure/progress-sync.js';
 (function(){
 'use strict';
 var button=document.getElementById('account-button'), dialog=document.getElementById('account-dialog'), status=document.getElementById('account-status'), form=document.getElementById('account-email'), google=document.getElementById('account-google'), logout=document.getElementById('account-logout');
@@ -21,7 +21,7 @@ function session(){
  if(pendingSession)return pendingSession;
  var epoch=sessionEpoch;
  pendingSession=(async function(){
-  try{var auth=await client();var result=await auth.getSession();if(epoch!==sessionEpoch)return;if(result.error)throw Error('Session unavailable');credential=null;const user=result.data?.user;let jwt=result.data?.session?.token;if(user&&(!jwt||jwt.split('.').length!==3)&&typeof auth.token==='function'){const raw=await auth.token();jwt=raw?.data?.token;}if(epoch!==sessionEpoch)return;if(user&&jwt)credential={owner:user.id,token:jwt};FonoProfile.setUser(user||null);progressSync.sessionChanged();render();await FonoEditor?.observeSession(result,auth);}
+  try{var auth=await client();var result=await auth.getSession();if(epoch!==sessionEpoch)return;if(result.error)throw Error('Session unavailable');credential=null;const user=result.data?.user;let jwt=result.data?.session?.token;if(REMOTE_PROGRESS_ENABLED&&user&&(typeof jwt!=='string'||jwt.split('.').length!==3)&&typeof auth.token==='function'){try{const raw=await auth.token();jwt=raw?.data?.token;}catch{jwt=null;}}if(epoch!==sessionEpoch)return;if(REMOTE_PROGRESS_ENABLED&&user&&typeof jwt==='string'&&jwt.split('.').length===3)credential={owner:user.id,token:jwt};FonoProfile.setUser(user||null);progressSync.sessionChanged();render();await FonoEditor?.observeSession(result,auth);}
   catch(e){if(epoch!==sessionEpoch)return;credential=null;progressSync.sessionChanged();FonoEditor?.clear();status.textContent=words()[6];console.warn('Session unavailable');}
  })().finally(function(){if(epoch===sessionEpoch)pendingSession=null;});
  return pendingSession;
