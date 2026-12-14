@@ -7,7 +7,7 @@ export const REMOTE_PROGRESS_ENABLED=false;
 export function createProgressSync({currentOwner,getCredential,onStatus,onRemote,onError}){
  const transport=createProgressTransport({currentOwner,getCredential});
  let generation=0,revision=0;
- const engine=createSyncEngine({currentOwner,send:transport.send,onStatus});
+ const engine=createSyncEngine({currentOwner,currentGeneration:()=>generation,send:transport.send,onStatus});
  async function flush(){
   const owner=currentOwner(),epoch=generation,localRevision=revision;
   if(!REMOTE_PROGRESS_ENABLED||!owner)return;
