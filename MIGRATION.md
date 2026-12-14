@@ -76,7 +76,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **08.02** Centralizar APIs
 - [x] **08.03** Isolar Neon Auth
 - [x] **08.04** Erros e operações assíncronas
-- [ ] **08.05** Segurança e condições de corrida
+- [x] **08.05** Segurança e condições de corrida
 
 ## 09 — PWA
 
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 60/70. Produção não alterada.
+Total: 61/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -189,3 +189,5 @@ Total: 60/70. Produção não alterada.
 09.07: implemented gated authenticated transport, queue drain, receipt deduplication server contract, monotonic completion union and server acceptance-order last story, guarded reconciliation and hydration. Runtime and cross-device tests, backend deployment and privacy rollout remain pending; no closed-app delivery. Same-millisecond ordering is not guaranteed; acceptance order is not event chronology.
 
 09.09: owner-scoped local and server persistence implementation completed; verified account check, owner index, atomic acknowledgement, generation guards and in-memory cleanup. Actual isolation tests and database deployment remain under 10.05–10.06; retention/deletion and replay protection remain release blockers under 08.05/10.08. No RLS or local encryption claimed.
+
+08.05: implementation milestone closed with transactional erasure and merge sharing an owner lock, persistent replay tombstone, session guards and owner-scoped operations. Proposed retention: progress and receipts until account deletion or selective erasure; tombstone until account deletion. Selective erasure disables future sync for that account; no re-enrollment implemented. Operator workflow, retention approval, actual SQL execution and security tests remain release gates under 10.05–10.08. Remote activation remains false.
