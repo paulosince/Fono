@@ -10,11 +10,16 @@ const ui={profile:document.getElementById('editor-profile'),dialog:document.getE
 const sessionState=State.get('session');
 const editorState=State.register('editor',{visited:'',published:null,preview:null});
 // Tracks the owner of the current editor credential lifecycle, not the app identity.
-let credentialOwner,token,generation=0,memoryProof=null;
+let credentialOwner,token,generation=0,memoryProof=null,panelRequest=0;
 const pendingKey='fonomundi.invite.v1', uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const authToken=(result)=>typeof result?.data?.session?.token==='string'&&result.data.session.token.split('.').length===3?result.data.session.token:null;
 function n(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
-const api=(path,body,publicRoute=false)=>editorRequest(token,path,body,publicRoute);
+async function api(path,body,publicRoute=false){
+ const g=generation;
+ const result=await editorRequest(token,path,body,publicRoute);
+ if(!publicRoute&&g!==generation)throw new Error('Sessão alterada.');
+ return result;
+}
 function pendingInvite(){
  let p=memoryProof;
  try{p=p||JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{}
@@ -40,7 +45,7 @@ function showRole(val,keepDock=false){
  if(!val&&ui.dialog.open)ui.dialog.close();
  if(!val){editorView.reset();ui.status.textContent='';}
 }
-function clear(keepDock=false){generation++;credentialOwner=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
+function clear(keepDock=false){generation++;panelRequest++;editorState.visited='';credentialOwner=undefined;token=undefined;const wasPreview=!!editorState.preview;editorState.preview=null;ui.invite.hidden=true;ui.inviteBox.replaceChildren();if(wasPreview)apiExport?.closeStoryPreview?.();showRole(null,keepDock);}
 async function observeSession(result,client){
  const id=result?.data?.user?.id;
  if(!id){clear();return;}
@@ -180,14 +185,14 @@ function renderInvites(data){
 }
 const editorView=mountEditorView({...ui,n,metric,renderDrafts,renderInvites,renderGraph,renderUsers});
 async function openPanel(){
- const gen=generation;
+ const gen=generation,request=++panelRequest;
  if(!sessionState.role)return;
  if(document.getElementById('account-dialog').open)document.getElementById('account-dialog').close();
  editorView.loading();
  try {
-  const data=await api('/admin/overview');if(gen!==generation||!sessionState.role||!ui.dialog.open)return;
+  const data=await api('/admin/overview');if(gen!==generation||request!==panelRequest||!sessionState.role||!ui.dialog.open)return;
   editorView.render(data);
- } catch(e){if(gen===generation){editorView.error(e.message);}}
+ } catch(e){if(gen===generation&&request===panelRequest&&ui.dialog.open){editorView.error(e.message);}}
 }
 async function refreshRelease(){try{editorState.published=(await api('/public/release',undefined,true)).release?.payload||null;}catch{}return editorState.published;}
 ui.invite.addEventListener('click',async()=>{
