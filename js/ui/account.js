@@ -1,7 +1,7 @@
-import { mountAccountView } from './components/account-view.js?v=53';
+import { mountAccountView } from './components/account-view.js?v=55';
 import { State } from '../core/state.js';
-import { FonoEditor } from './editor.js?v=53';
-import { FonoProfile } from './profile.js?v=53';
+import { FonoEditor } from './editor.js?v=55';
+import { FonoProfile } from './profile.js?v=55';
 (function(){
 'use strict';
 var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
