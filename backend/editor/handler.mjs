@@ -92,14 +92,8 @@ export function buildHandler({db,verify,origin,author,reviewer,referrals,log=()=
    if(path==='/progress'&&method==='POST'){
     const b=await read(req),p=b?.payload,story=x=>typeof x==='string'&&/^card-[0-9]{2,5}$/.test(x);
     if(!object(b)||!UUID.test(b.id??'')||b.type!=='progress.merge'||!object(p)||!Array.isArray(p.solved)||p.solved.length>100||!p.solved.every(story)||!(p.last===null||story(p.last)))e(400,'Progresso inválido.');
-    const [result]=await db`with receipt as (
-      insert into fono_progress.receipts(owner,operation) select ${sub}::uuid,${b.id}::uuid where not exists(select 1 from fono_progress.erased where owner=${sub}::uuid)
-      on conflict do nothing returning owner
-    ) insert into fono_progress.records(owner,solved,last_story,revision)
-      select owner,array(select distinct jsonb_array_elements_text(${JSON.stringify(p.solved)}::jsonb)),${p.last},1 from receipt
-      on conflict(owner) do update set solved=array(select distinct unnest(fono_progress.records.solved||excluded.solved)),
-      last_story=coalesce(excluded.last_story,fono_progress.records.last_story),revision=fono_progress.records.revision+1 returning owner`;
-    if(!result){const [erased]=await db`select owner from fono_progress.erased where owner=${sub}::uuid`;if(erased)e(410,'Sincronização desativada para esta conta.');}
+    const [result]=await db`select fono_progress.merge_progress(${sub}::uuid,${b.id}::uuid,${p.solved}::text[],${p.last}::text) as accepted`;
+    if(!result?.accepted)e(410,'Sincronização desativada para esta conta.');
     return reply({id:b.id,accepted:true});
    }
    if(method==='POST'&&path==='/invite'){
