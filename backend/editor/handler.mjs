@@ -74,12 +74,28 @@ export function buildHandler({db,verify,origin,author,reviewer,referrals,log=()=
     const b=await read(req);if(!referrals||!object(b)||!UUID.test(b.code??''))e(400,'Convite inválido.');
     return reply({proof:referrals.issue(b.code)});
    }
-   if(!path.startsWith('/admin/')&&!(method==='POST'&&['/visit','/invite'].includes(path)))e(404,'Recurso não encontrado.');
+   if(path!=='/progress'&&!path.startsWith('/admin/')&&!(method==='POST'&&['/visit','/invite'].includes(path)))e(404,'Recurso não encontrado.');
    if(method==='POST'&&o!==origin)e(403,'Origem não autorizada.');
    const token=/^Bearer ([a-zA-Z0-9_.-]{10,8192})$/.exec(req.headers.get('authorization')||'')?.[1];
    if(!token)e(401,'Entre na sua conta.');
    let sub;try{sub=(await verify(token))?.sub}catch{e(401,'Sessão inválida ou expirada.')}
    if(!UUID.test(sub??''))e(401,'Sessão inválida ou expirada.');
+   if(path==='/progress'&&method==='GET'){
+    const [row]=await db`select solved,last_story as last,revision::text from fono_progress.records where owner=${sub}::uuid`;
+    return reply({progress:row||{solved:[],last:null,revision:'0'}});
+   }
+   if(path==='/progress'&&method==='POST'){
+    const b=await read(req),p=b?.payload,story=x=>typeof x==='string'&&/^card-[0-9]{2,5}$/.test(x);
+    if(!object(b)||!UUID.test(b.id??'')||b.type!=='progress.merge'||!object(p)||!Array.isArray(p.solved)||p.solved.length>100||!p.solved.every(story)||!(p.last===null||story(p.last)))e(400,'Progresso inválido.');
+    await db`with receipt as (
+      insert into fono_progress.receipts(owner,operation) values (${sub}::uuid,${b.id}::uuid)
+      on conflict do nothing returning owner
+    ) insert into fono_progress.records(owner,solved,last_story,revision)
+      select owner,array(select distinct jsonb_array_elements_text(${JSON.stringify(p.solved)}::jsonb)),${p.last},1 from receipt
+      on conflict(owner) do update set solved=array(select distinct unnest(fono_progress.records.solved||excluded.solved)),
+      last_story=coalesce(excluded.last_story,fono_progress.records.last_story),revision=fono_progress.records.revision+1`;
+    return reply({id:b.id,accepted:true});
+   }
    if(method==='POST'&&path==='/invite'){
     const [created]=await db`insert into fono_editor.invite_codes(owner)
       select id from neon_auth."user" where id=${sub}::uuid and "emailVerified" is true on conflict do nothing returning code::text`;
