@@ -1,3 +1,4 @@
+import { withDisabled } from '../infrastructure/async.js?v=56';
 import { streak } from '../domain/progress.js?v=56';
 import { editorRequest } from '../infrastructure/editor-api.js?v=56';
 import { mountEditorView } from './components/editor-view.js?v=56';
@@ -60,7 +61,7 @@ async function observeSession(result,client){
    if(k===editorState.visited&&!invite)return;
    editorState.visited=k;
    try{await api('/visit',invite?{invite}:{});if(invite)forgetInvite(invite)}
-   catch{if(editorState.visited===k)editorState.visited='';}
+   catch{if(g===generation&&editorState.visited===k)editorState.visited='';}
   });
   const data=await api('/admin/me');if(g===generation)showRole(data.role);
  } catch {if(g===generation)showRole(null);}
@@ -72,7 +73,7 @@ function metric(label,value){const el=section();el.classList.add('editor-metric'
 const statusLabels={new:'Novo',approved:'Publicado',returned:'Devolvido'};
 function controls(label,fn,cls='editor-button'){
  const b=n('button',cls,label);b.type='button';
- b.addEventListener('click',async()=>{b.disabled=true;try{await fn()}catch(e){ui.status.textContent=e.message||'Não foi possível concluir.'}finally{b.disabled=false;}});
+ b.addEventListener('click',()=>withDisabled(b,fn,e=>{ui.status.textContent=e.message||'Não foi possível concluir.'}));
  return b;
 }
 function renderDrafts(data){
