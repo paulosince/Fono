@@ -1,3 +1,7 @@
 # Offline and sync contract
 
 Public app assets are precached by exact URL. Navigation is network-first with route-specific cached fallback; unknown routes are not rewritten to the home page. Auth and administrative responses are not cached. The existing product explicitly promises device-only progress, so no progress, preferences or answers may be sent to the server without a product/privacy decision. Outbox and background sync must not invent a remote write endpoint or replay privileged editorial operations. Validate asset completeness, service worker update races, offline reload and legal routes before release.
+
+## Product decision — authorized by Paulo
+
+Replace the device-only progress promise with transparent disclosure of actual local and remote persistence. Implement authenticated, owner-scoped synchronization of progress (completed story IDs and last opened story); do not transmit individual answers, credentials or private editorial content through the progress queue. Device preferences remain local unless separately authorized. Server must derive owner from verified session, enforce isolation on every read/write, and support deletion and documented retention. Update profile disclosure and privacy policy before enabling remote writes; do not claim protection or synchronization until implemented and verified. Review legal basis and child-user requirements before production rollout.
