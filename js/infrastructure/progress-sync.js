@@ -1,7 +1,7 @@
 import { createProgressTransport } from './progress-api.js';
 import { createSyncEngine } from './sync-engine.js';
 import { mountSyncLifecycle } from './sync-lifecycle.js';
-import { queueProgress } from './outbox.js';
+import { queueProgress, listPending } from './outbox.js';
 // Explicit deployment gate: do not transmit before backend and privacy rollout.
 export const REMOTE_PROGRESS_ENABLED=false;
 export function createProgressSync({currentOwner,getCredential,onStatus,onRemote,onError}){
@@ -13,6 +13,8 @@ export function createProgressSync({currentOwner,getCredential,onStatus,onRemote
   if(!REMOTE_PROGRESS_ENABLED||!owner)return;
   await engine.flush();
   if(currentOwner()!==owner||epoch!==generation)return;
+  if((await listPending(owner)).length)return;
+  if(currentOwner()!==owner||epoch!==generation||localRevision!==revision)return;
   const remote=await transport.read(owner);
   if(currentOwner()===owner&&epoch===generation&&localRevision===revision)await onRemote(owner,remote);
  }
