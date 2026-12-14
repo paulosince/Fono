@@ -1,10 +1,10 @@
-const NAME='fonomundi-local', VERSION=1;
+const NAME='fonomundi-local', VERSION=2;
 let opening;
 export function openDatabase(){
  if(!globalThis.indexedDB)return Promise.reject(new Error('IndexedDB unavailable'));
  if(!opening)opening=new Promise((resolve,reject)=>{
   const request=indexedDB.open(NAME,VERSION);
-  request.onupgradeneeded=()=>{const db=request.result;for(const name of ['preferences','progress','outbox'])if(!db.objectStoreNames.contains(name))db.createObjectStore(name);};
+  request.onupgradeneeded=()=>{const db=request.result;for(const name of ['preferences','progress','outbox'])if(!db.objectStoreNames.contains(name))db.createObjectStore(name);const outbox=request.transaction.objectStore('outbox');if(!outbox.indexNames.contains('owner'))outbox.createIndex('owner','owner');};
   request.onerror=()=>reject(request.error);
   request.onblocked=()=>reject(new Error('Database upgrade blocked'));
   request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();opening=undefined;};resolve(db);};
@@ -43,8 +43,19 @@ export async function enqueueProgress(owner,progress,operation){
 export async function pendingOperations(owner){
  const db=await openDatabase();
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction('outbox','readonly'),request=tx.objectStore('outbox').getAll();
-  tx.oncomplete=()=>resolve(request.result.filter(op=>op.owner===owner));
+  const tx=db.transaction('outbox','readonly'),request=tx.objectStore('outbox').index('owner').getAll(IDBKeyRange.only(owner));
+  tx.oncomplete=()=>resolve(request.result);
   tx.onabort=()=>reject(tx.error||new Error('Transaction aborted'));
+ });
+}
+
+export async function acknowledgeOperation(owner,id){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('outbox','readwrite'),store=tx.objectStore('outbox'),request=store.get(id);
+  let mismatch=false;
+  request.onsuccess=()=>{if(!request.result)return;if(request.result.owner!==owner){mismatch=true;tx.abort();return;}store.delete(id);};
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(mismatch?Error('Operation owner mismatch'):tx.error||Error('Transaction aborted'));
  });
 }
