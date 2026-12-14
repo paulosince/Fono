@@ -80,6 +80,11 @@ export function buildHandler({db,verify,origin,author,reviewer,referrals,log=()=
    if(!token)e(401,'Entre na sua conta.');
    let sub;try{sub=(await verify(token))?.sub}catch{e(401,'Sessão inválida ou expirada.')}
    if(!UUID.test(sub??''))e(401,'Sessão inválida ou expirada.');
+   if(path==='/progress'){
+    if(!['GET','POST'].includes(method))e(405,'Método não permitido.');
+    const [account]=await db`select id from neon_auth."user" where id=${sub}::uuid and "emailVerified" is true`;
+    if(!account)e(403,'Conta não autorizada.');
+   }
    if(path==='/progress'&&method==='GET'){
     const [row]=await db`select solved,last_story as last,revision::text from fono_progress.records where owner=${sub}::uuid`;
     return reply({progress:row||{solved:[],last:null,revision:'0'}});
