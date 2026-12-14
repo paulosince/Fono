@@ -1,7 +1,7 @@
-import { createPaneTransition } from './components/pane-transition.js?v=55';
-import { mountAppShell } from './components/app-shell.js?v=55';
-import { mountProfileView } from './components/profile-view.js?v=55';
-import { mountTabBar } from './components/tab-bar.js?v=55';
+import { createPaneTransition } from './components/pane-transition.js?v=56';
+import { mountAppShell } from './components/app-shell.js?v=56';
+import { mountProfileView } from './components/profile-view.js?v=56';
+import { mountTabBar } from './components/tab-bar.js?v=56';
 import { State } from '../core/state.js';
 export const FonoProfile = (function () {
   'use strict';
