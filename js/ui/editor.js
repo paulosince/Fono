@@ -1,9 +1,9 @@
-import { withDisabled } from '../infrastructure/async.js?v=56';
-import { streak } from '../domain/progress.js?v=56';
-import { editorRequest } from '../infrastructure/editor-api.js?v=56';
-import { mountEditorView } from './components/editor-view.js?v=56';
+import { withDisabled } from '../infrastructure/async.js?v=58';
+import { streak } from '../domain/progress.js?v=58';
+import { editorRequest } from '../infrastructure/editor-api.js?v=58';
+import { mountEditorView } from './components/editor-view.js?v=58';
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=56';
+import { FonoProfile } from './profile.js?v=58';
 export const FonoEditor = (function () {
 'use strict';
 const ui={profile:document.getElementById('editor-profile'),dialog:document.getElementById('editor-dialog'),content:document.getElementById('editor-content'),status:document.getElementById('editor-status'),invite:document.getElementById('editor-invite'),inviteBox:document.getElementById('editor-invite-box')};
