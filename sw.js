@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever app files change so clients pick up the new shell.
-var CACHE_VERSION = 'fono-refactor-v58';
+var CACHE_VERSION = 'fono-refactor-v59';
 
 var APP_SHELL = [
   './',
@@ -75,29 +75,24 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Network-first for navigation keeps the HTML and versioned stylesheet in sync.
-// Assets remain available offline and use exact cache keys.
-self.addEventListener('fetch', function (event) {
-  var req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.open(CACHE_VERSION).then(function (cache) {
-      if (req.mode === 'navigate' || /\/(?:index\.html|css\/styles-v12\.css|js\/(?:ui\/stories|ui\/account)\.js)$/.test(new URL(req.url).pathname)) {
-        return fetch(req, { cache: 'no-store' }).then(function (res) {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        }).catch(function () {
-          return cache.match(req).then(function (cached) { return cached || (req.mode === 'navigate' ? cache.match('index.html') : Response.error()); });
-        });
-      }
-      return cache.match(req).then(function (cached) {
-        var network = fetch(req).then(function (res) {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        }).catch(function () { return cached; });
-        return cached || network;
-      });
-    })
-  );
+// Cache only public, explicitly listed application resources.
+const shellURLs=new Set(APP_SHELL.map(path=>new URL(path,self.registration.scope).href));
+const publicPages=new Map(['','index.html','privacy/','terms/'].map(path=>[new URL(path,self.registration.scope).pathname,new URL(path,self.registration.scope).href]));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==self.location.origin)return;
+ if(req.mode==='navigate'){
+  const fallback=publicPages.get(url.pathname);
+  if(!fallback)return;
+  event.respondWith(fetch(req,{cache:'no-store'}).catch(async()=>{
+   const cache=await caches.open(CACHE_VERSION);
+   return await cache.match(fallback)||Response.error();
+  }));
+  return;
+ }
+ if(!shellURLs.has(url.href))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE_VERSION);
+  return await cache.match(req)||fetch(req);
+ })());
 });
