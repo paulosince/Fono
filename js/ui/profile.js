@@ -94,6 +94,7 @@ export const FonoProfile = (function () {
     const catalog = State.get('stories')?.catalog;
     return catalog ? catalog.stories.map(s=>({id:s.id,title:s.title[preferences.lang] || s.title[catalog.defaultLanguage]})) : [];
   }
+  let progressEpoch=0, progressRevision=0;
   function progressKey() { return 'fonomundi.deviceProgress.v1.' + session.user.id; }
   function progress() {
     const key = progressKey();
@@ -105,16 +106,16 @@ export const FonoProfile = (function () {
     const clean=sanitize(state);
     progressState.records[key]=clean;
     const owner=session.user.id;
-    const initial=JSON.stringify(clean);
+    const epoch=progressEpoch,revision=progressRevision;
     void hydrateLocal('progress',key,legacy===null?null:clean,value=>{
       progressState.records[key]=sanitize(value);render();
-    },()=>session.user?.id===owner&&JSON.stringify(progressState.records[key])===initial).catch(()=>{});
+    },()=>session.user?.id===owner&&progressEpoch===epoch&&progressRevision===revision).catch(()=>{});
     return progressState.records[key];
   }
   let progressSync;
   function record(id, solved) {
     if (!enabled() || !profileStories().some(s=>s.id===id)) return;
-    const state = progress(); state.last = id;
+    const state = progress(); progressRevision++; state.last = id;
     if (solved && !state.solved.includes(id)) state.solved.push(id);
     write(progressKey(),JSON.stringify(state));
     const owner=session.user.id,key=progressKey(),snapshot=JSON.parse(JSON.stringify(state));
@@ -190,13 +191,13 @@ export const FonoProfile = (function () {
     connectProgress(controller){progressSync=controller;},
     reconcileProgress(owner,remote){
       if(session.user?.id!==owner||!remote||!Array.isArray(remote.solved))return;
-      const state=progress();state.solved=[...new Set([...state.solved,...remote.solved])];
-      if(!state.last&&typeof remote.last==='string')state.last=remote.last;
+      const state=progress();progressRevision++;state.solved=[...new Set([...state.solved,...remote.solved])];
+      if(typeof remote.last==='string')state.last=remote.last;
       write(progressKey(),JSON.stringify(state));void persistLocal('progress',progressKey(),state).catch(()=>{});render();
     },
     refreshSessionView() { paint(); },
     setUser(next) {
-      if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; for(const key of Object.keys(progressState.records))delete progressState.records[key]; }
+      if (session.user && next?.id!==session.user.id) { progressEpoch++; progressRevision++; cancelMovement(); session.role=null; navigation.section='stories'; for(const key of Object.keys(progressState.records))delete progressState.records[key]; }
       session.user=next; paint();
     },
     setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
