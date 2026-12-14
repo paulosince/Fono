@@ -7,6 +7,7 @@ export function mountAppShell({root,panes,tabBar,account,dialog,host,byId,order}
     root.classList.toggle('story-open',storyOpen);
     root.classList.toggle('profile-preview-shell',active);
     const pending = dockPending && !active && !storyOpen;
+    byId('public-legal-links').hidden = active || dockPending;
     tabBar.update({onTabs,pending,section:section});
     for (const id of order) {
       const selected = onTabs && id===section;
