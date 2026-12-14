@@ -1,3 +1,4 @@
+import { persistLocal, hydrateLocal } from '../infrastructure/local-persistence.js?v=58';
 import { createPaneTransition } from './components/pane-transition.js?v=56';
 import { mountAppShell } from './components/app-shell.js?v=56';
 import { mountProfileView } from './components/profile-view.js?v=56';
@@ -85,6 +86,9 @@ export const FonoProfile = (function () {
   function write(key,value) { try { localStorage.setItem(key,value); } catch (_) {} }
   function enabled() { return !!session.user && (session.role === 'author' || session.role === 'reviewer'); }
   const preferences = State.register('preferences', {lang:root.lang || 'en', reducedMotion:read(motionKey)==='1', systemReducedMotion:motionMedia.matches});
+  const initialMotion=preferences.reducedMotion;
+  const legacyMotion=read(motionKey);
+  void hydrateLocal('preferences',motionKey,legacyMotion===null?null:initialMotion,value=>{if(typeof value==='boolean'){preferences.reducedMotion=value;paint();callbacks.motion?.();}},()=>preferences.reducedMotion===initialMotion).catch(()=>{});
   function reduced() { return preferences.reducedMotion; }
   function profileStories() {
     const catalog = State.get('stories')?.catalog;
@@ -94,10 +98,17 @@ export const FonoProfile = (function () {
   function progress() {
     const key = progressKey();
     if (Object.hasOwn(progressState.records,key)) return progressState.records[key];
+    const legacy=read(key);
     let state;
-    try { state = JSON.parse(read(key) || '{}'); } catch (_) {}
-    const clean = { solved:Array.isArray(state?.solved) ? state.solved.filter(x => typeof x === 'string').slice(0,100) : [], last:typeof state?.last === 'string' ? state.last : null };
+    try { state = JSON.parse(legacy || '{}'); } catch (_) {}
+    const sanitize=value=>({solved:Array.isArray(value?.solved)?value.solved.filter(x=>typeof x==='string').slice(0,100):[],last:typeof value?.last==='string'?value.last:null});
+    const clean=sanitize(state);
     progressState.records[key]=clean;
+    const owner=session.user.id;
+    const initial=JSON.stringify(clean);
+    void hydrateLocal('progress',key,legacy===null?null:clean,value=>{
+      progressState.records[key]=sanitize(value);render();
+    },()=>session.user?.id===owner&&JSON.stringify(progressState.records[key])===initial).catch(()=>{});
     return clean;
   }
   function record(id, solved) {
@@ -105,6 +116,7 @@ export const FonoProfile = (function () {
     const state = progress(); state.last = id;
     if (solved && !state.solved.includes(id)) state.solved.push(id);
     write(progressKey(),JSON.stringify(state));
+    void persistLocal('progress',progressKey(),state).catch(()=>{});
   }
   const profileView=mountProfileView({byId,viewport,tabBar,profileTab});
   function render(){
@@ -143,7 +155,7 @@ export const FonoProfile = (function () {
     });
   }
   byId('profile-language').addEventListener('change',e=>callbacks.language?.(e.target.value));
-  byId('profile-motion').addEventListener('change',e=>{preferences.reducedMotion=e.target.checked;write(motionKey,e.target.checked?'1':'0');callbacks.motion?.();});
+  byId('profile-motion').addEventListener('change',e=>{preferences.reducedMotion=e.target.checked;write(motionKey,e.target.checked?'1':'0');void persistLocal('preferences',motionKey,e.target.checked).catch(()=>{});callbacks.motion?.();});
   byId('profile-resume').addEventListener('click',()=>{
     if (!enabled() || !progress().last) return;
     const id = progress().last;
