@@ -1,25 +1,28 @@
 import { listPending,acknowledge } from './outbox.js';
-export function createSyncEngine({currentOwner,send,onStatus=()=>{}}){
+export function createSyncEngine({currentOwner,currentGeneration=()=>0,send,onStatus=()=>{}}){
  let running=null;
- async function drain(owner){
+ const valid=(owner,epoch)=>currentOwner()===owner&&currentGeneration()===epoch;
+ async function drain(owner,epoch){
+  if(!valid(owner,epoch))return;
   onStatus('syncing');
   try{
    const operations=(await listPending(owner)).sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id));
    for(const op of operations){
-    if(currentOwner()!==owner)return;
+    if(!valid(owner,epoch))return;
     const receipt=await send(op);
-    if(currentOwner()!==owner)return;
+    if(!valid(owner,epoch))return;
     if(receipt?.id!==op.id||receipt?.accepted!==true)throw new Error('Invalid acknowledgement');
     await acknowledge(owner,op.id);
    }
-   if(currentOwner()===owner)onStatus('idle');
-  }catch(error){if(currentOwner()===owner)onStatus('pending');throw error;}
+   if(valid(owner,epoch))onStatus('idle');
+  }catch(error){if(valid(owner,epoch))onStatus('pending');throw error;}
  }
- return Object.freeze({flush(){
-  const owner=currentOwner();
+ function flush(){
+  const owner=currentOwner(),epoch=currentGeneration();
   if(!owner)return Promise.resolve();
-  if(running)return running.then(()=>currentOwner()===owner?this.flush():undefined);
-  running=drain(owner).finally(()=>{running=null;});
+  if(running)return running.catch(()=>{}).then(()=>valid(owner,epoch)?flush():undefined);
+  running=drain(owner,epoch).finally(()=>{running=null;});
   return running;
- }});
+ }
+ return Object.freeze({flush});
 }
