@@ -1,0 +1,30 @@
+import { createProgressTransport } from './progress-api.js';
+import { createSyncEngine } from './sync-engine.js';
+import { mountSyncLifecycle } from './sync-lifecycle.js';
+import { queueProgress } from './outbox.js';
+// Explicit deployment gate: do not transmit before backend and privacy rollout.
+export const REMOTE_PROGRESS_ENABLED=false;
+export function createProgressSync({currentOwner,getCredential,onStatus,onRemote,onError}){
+ const transport=createProgressTransport({currentOwner,getCredential});
+ let generation=0;
+ const engine=createSyncEngine({currentOwner,send:transport.send,onStatus});
+ async function flush(){
+  const owner=currentOwner(),epoch=generation;
+  if(!REMOTE_PROGRESS_ENABLED||!owner)return;
+  await engine.flush();
+  if(currentOwner()!==owner||epoch!==generation)return;
+  const remote=await transport.read(owner);
+  if(currentOwner()===owner&&epoch===generation)await onRemote(owner,remote);
+ }
+ const lifecycle=mountSyncLifecycle({flush,currentOwner,onError});
+ return Object.freeze({
+  async record(owner,progress){
+   if(!REMOTE_PROGRESS_ENABLED||currentOwner()!==owner)return false;
+   await queueProgress(owner,progress);
+   if(currentOwner()===owner)void lifecycle.request();
+   return true;
+  },
+  sessionChanged(){generation++;if(REMOTE_PROGRESS_ENABLED)lifecycle.wake();},
+  dispose(){generation++;lifecycle.dispose();}
+ });
+}
