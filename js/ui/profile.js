@@ -111,12 +111,14 @@ export const FonoProfile = (function () {
     },()=>session.user?.id===owner&&JSON.stringify(progressState.records[key])===initial).catch(()=>{});
     return progressState.records[key];
   }
+  let progressSync;
   function record(id, solved) {
     if (!enabled() || !profileStories().some(s=>s.id===id)) return;
     const state = progress(); state.last = id;
     if (solved && !state.solved.includes(id)) state.solved.push(id);
     write(progressKey(),JSON.stringify(state));
-    void persistLocal('progress',progressKey(),state).catch(()=>{});
+    const owner=session.user.id,key=progressKey(),snapshot=JSON.parse(JSON.stringify(state));
+    void (async()=>{if(!await progressSync?.record(owner,snapshot))await persistLocal('progress',key,snapshot);})().catch(()=>{});
   }
   const profileView=mountProfileView({byId,viewport,tabBar,profileTab});
   function render(){
@@ -184,6 +186,13 @@ export const FonoProfile = (function () {
         profile.firstActivation=false;
         if (new URL(location.href).searchParams.get('perfil')==='previa') select('profile',false);
       }
+    },
+    connectProgress(controller){progressSync=controller;},
+    reconcileProgress(owner,remote){
+      if(session.user?.id!==owner||!remote||!Array.isArray(remote.solved))return;
+      const state=progress();state.solved=[...new Set([...state.solved,...remote.solved])];
+      if(!state.last&&typeof remote.last==='string')state.last=remote.last;
+      write(progressKey(),JSON.stringify(state));void persistLocal('progress',progressKey(),state).catch(()=>{});render();
     },
     refreshSessionView() { paint(); },
     setUser(next) {
