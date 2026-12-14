@@ -1,11 +1,11 @@
 import { persistLocal, hydrateLocal } from '../infrastructure/local-persistence.js?v=58';
-import { bindCardDrag } from './components/card-gesture.js?v=56';
-import { createStoryTransition } from './components/story-transition.js?v=56';
-import { mountDeck } from './components/deck.js?v=56';
-import { mountLanguageSelector } from './components/language-selector.js?v=56';
-import { FonoStages } from './story-stages.js?v=56';
-import { FonoEditor } from './editor.js?v=56';
-import { FonoProfile } from './profile.js?v=56';
+import { bindCardDrag } from './components/card-gesture.js?v=58';
+import { createStoryTransition } from './components/story-transition.js?v=58';
+import { mountDeck } from './components/deck.js?v=58';
+import { mountLanguageSelector } from './components/language-selector.js?v=58';
+import { FonoStages } from './story-stages.js?v=58';
+import { FonoEditor } from './editor.js?v=58';
+import { FonoProfile } from './profile.js?v=58';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
