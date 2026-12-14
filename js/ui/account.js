@@ -1,19 +1,16 @@
-import { mountAccountView } from './components/account-view.js?v=55';
+import { client, request } from '../infrastructure/neon-auth.js?v=56';
+import { mountAccountView } from './components/account-view.js?v=56';
 import { State } from '../core/state.js';
-import { FonoEditor } from './editor.js?v=55';
-import { FonoProfile } from './profile.js?v=55';
+import { FonoEditor } from './editor.js?v=56';
+import { FonoProfile } from './profile.js?v=56';
 (function(){
 'use strict';
-var base='https://ep-purple-hill-bd430ntu.neonauth.c-8.us-east-2.aws.neon.tech/fonomundi/auth';
-var clientPromise;
-function client(){return clientPromise||(clientPromise=import('https://esm.sh/@neon/auth@0.8.2?bundle').then(function(m){return m.createAuthClient(base);}).catch(function(e){clientPromise=null;throw e;}));}
 var button=document.getElementById('account-button'), dialog=document.getElementById('account-dialog'), status=document.getElementById('account-status'), form=document.getElementById('account-email'), google=document.getElementById('account-google'), logout=document.getElementById('account-logout');
 const sessionState=State.get('session');
 var labels={pt:['Entrar','Sua conta','Continuar com Google','Enviar link de acesso','Sair','Confira seu e-mail.','Não foi possível conectar. Tente novamente.'],en:['Login','Your account','Continue with Google','Send sign-in link','Sign out','Check your email.','Unable to connect. Try again.'],it:['Accedi','Il tuo account','Continua con Google','Invia link di accesso','Esci','Controlla la tua email.','Connessione non riuscita. Riprova.']};
 function words(){return labels[State.get('preferences').lang]||labels.en;}
 const accountView=mountAccountView({button,form,google,logout,status});
 function render(){accountView.render(sessionState.user,words(),State.get('preferences').lang);FonoProfile?.refreshSessionView();if(sessionState.user)accountView.setStatus(FonoProfile?.enabled()?'':sessionState.user.email||sessionState.user.name||'');}
-async function request(path,body){var options={credentials:'include',cache:'no-store'};if(body!==undefined){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body);}var res=await fetch(base+path,options);if(!res.ok)throw Error('Auth '+res.status);return res.json();}
 var pendingSession, sessionEpoch=0;
 function session(){
  if(pendingSession)return pendingSession;
