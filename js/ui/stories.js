@@ -1,10 +1,10 @@
-import { bindCardDrag } from './components/card-gesture.js?v=53';
-import { createStoryTransition } from './components/story-transition.js?v=53';
-import { mountDeck } from './components/deck.js?v=53';
-import { mountLanguageSelector } from './components/language-selector.js?v=53';
-import { FonoStages } from './story-stages.js?v=53';
-import { FonoEditor } from './editor.js?v=53';
-import { FonoProfile } from './profile.js?v=53';
+import { bindCardDrag } from './components/card-gesture.js?v=55';
+import { createStoryTransition } from './components/story-transition.js?v=55';
+import { mountDeck } from './components/deck.js?v=55';
+import { mountLanguageSelector } from './components/language-selector.js?v=55';
+import { FonoStages } from './story-stages.js?v=55';
+import { FonoEditor } from './editor.js?v=55';
+import { FonoProfile } from './profile.js?v=55';
 import { State } from '../core/state.js';
 (function () {
   'use strict';
