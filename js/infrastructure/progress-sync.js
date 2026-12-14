@@ -6,20 +6,21 @@ import { queueProgress } from './outbox.js';
 export const REMOTE_PROGRESS_ENABLED=false;
 export function createProgressSync({currentOwner,getCredential,onStatus,onRemote,onError}){
  const transport=createProgressTransport({currentOwner,getCredential});
- let generation=0;
+ let generation=0,revision=0;
  const engine=createSyncEngine({currentOwner,send:transport.send,onStatus});
  async function flush(){
-  const owner=currentOwner(),epoch=generation;
+  const owner=currentOwner(),epoch=generation,localRevision=revision;
   if(!REMOTE_PROGRESS_ENABLED||!owner)return;
   await engine.flush();
   if(currentOwner()!==owner||epoch!==generation)return;
   const remote=await transport.read(owner);
-  if(currentOwner()===owner&&epoch===generation)await onRemote(owner,remote);
+  if(currentOwner()===owner&&epoch===generation&&localRevision===revision)await onRemote(owner,remote);
  }
  const lifecycle=mountSyncLifecycle({flush,currentOwner,onError});
  return Object.freeze({
   async record(owner,progress){
    if(!REMOTE_PROGRESS_ENABLED||currentOwner()!==owner)return false;
+   revision++;
    await queueProgress(owner,progress);
    if(currentOwner()===owner)void lifecycle.request();
    return true;
