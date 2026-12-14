@@ -1,8 +1,8 @@
-import { client, request } from '../infrastructure/neon-auth.js?v=56';
-import { mountAccountView } from './components/account-view.js?v=56';
+import { client, request } from '../infrastructure/neon-auth.js?v=58';
+import { mountAccountView } from './components/account-view.js?v=58';
 import { State } from '../core/state.js';
-import { FonoEditor } from './editor.js?v=56';
-import { FonoProfile } from './profile.js?v=56';
+import { FonoEditor } from './editor.js?v=58';
+import { FonoProfile } from './profile.js?v=58';
 (function(){
 'use strict';
 var button=document.getElementById('account-button'), dialog=document.getElementById('account-dialog'), status=document.getElementById('account-status'), form=document.getElementById('account-email'), google=document.getElementById('account-google'), logout=document.getElementById('account-logout');
