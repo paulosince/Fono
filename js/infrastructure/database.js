@@ -26,3 +26,25 @@ export const localDatabase=Object.freeze({
  put:(store,key,value)=>transaction(store,'readwrite',s=>s.put(value,key)),
  remove:(store,key)=>transaction(store,'readwrite',s=>s.delete(key))
 });
+
+export async function enqueueProgress(owner,progress,operation){
+ if(typeof owner!=='string'||!owner||operation.owner!==owner)throw new Error('Invalid owner');
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['progress','outbox'],'readwrite');
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(tx.error||new Error('Transaction aborted'));
+  try{
+   tx.objectStore('progress').put(progress,'fonomundi.deviceProgress.v1.'+owner);
+   tx.objectStore('outbox').add(operation,operation.id);
+  }catch(error){tx.abort();reject(error);}
+ });
+}
+export async function pendingOperations(owner){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('outbox','readonly'),request=tx.objectStore('outbox').getAll();
+  tx.oncomplete=()=>resolve(request.result.filter(op=>op.owner===owner));
+  tx.onabort=()=>reject(tx.error||new Error('Transaction aborted'));
+ });
+}
