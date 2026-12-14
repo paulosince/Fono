@@ -109,7 +109,7 @@ export const FonoProfile = (function () {
     void hydrateLocal('progress',key,legacy===null?null:clean,value=>{
       progressState.records[key]=sanitize(value);render();
     },()=>session.user?.id===owner&&JSON.stringify(progressState.records[key])===initial).catch(()=>{});
-    return clean;
+    return progressState.records[key];
   }
   function record(id, solved) {
     if (!enabled() || !profileStories().some(s=>s.id===id)) return;
@@ -187,7 +187,7 @@ export const FonoProfile = (function () {
     },
     refreshSessionView() { paint(); },
     setUser(next) {
-      if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; }
+      if (session.user && next?.id!==session.user.id) { cancelMovement(); session.role=null; navigation.section='stories'; for(const key of Object.keys(progressState.records))delete progressState.records[key]; }
       session.user=next; paint();
     },
     setStoryOpen(open) { navigation.storyOpen=open; if(open) {cancelMovement(); navigation.section='stories';} paint(); },
