@@ -11,8 +11,9 @@ var labels={pt:['Entrar','Sua conta','Continuar com Google','Enviar link de aces
 function words(){return labels[State.get('preferences').lang]||labels.en;}
 const accountView=mountAccountView({button,form,google,logout,status});
 function render(){accountView.render(sessionState.user,words(),State.get('preferences').lang);FonoProfile?.refreshSessionView();if(sessionState.user)accountView.setStatus(FonoProfile?.enabled()?'':sessionState.user.email||sessionState.user.name||'');}
-var pendingSession, sessionEpoch=0;
+var pendingSession, sessionEpoch=0, signingOut=false;
 function session(){
+ if(signingOut)return Promise.resolve();
  if(pendingSession)return pendingSession;
  var epoch=sessionEpoch;
  pendingSession=(async function(){
@@ -25,6 +26,6 @@ button.addEventListener('click',function(){if(FonoProfile?.enabled()){FonoProfil
 document.getElementById('account-close').addEventListener('click',function(){dialog.close();});
 google.addEventListener('click',async function(){google.disabled=true;try{var auth=await client();var result=await auth.signIn.social({provider:'google',callbackURL:location.origin+'/'});if(result.error)throw Error('OAuth failed');}catch(e){status.textContent=words()[6];}finally{google.disabled=false;}});
 form.addEventListener('submit',async function(e){e.preventDefault();var submit=form.querySelector('button');submit.disabled=true;try{await request('/sign-in/magic-link',{email:form.elements.email.value,callbackURL:location.origin+'/'});status.textContent=words()[5];}catch(e){status.textContent=words()[6];}finally{submit.disabled=false;}});
-logout.addEventListener('click',async function(){try{var auth=await client();var result=await auth.signOut();if(result.error)throw Error('Sign out failed');sessionEpoch++;FonoProfile.setUser(null);FonoEditor?.clear();status.textContent='';render();if(dialog.open)dialog.close();}catch(e){status.textContent=words()[6];}});
+logout.addEventListener('click',async function(){if(signingOut)return;signingOut=true;sessionEpoch++;try{var auth=await client();var result=await auth.signOut();if(result.error)throw Error('Sign out failed');FonoProfile.setUser(null);FonoEditor?.clear();status.textContent='';render();if(dialog.open)dialog.close();}catch(e){status.textContent=words()[6];}finally{signingOut=false;}});
 const subscriptions=State.scope();subscriptions.subscribe('preferences','lang',()=>queueMicrotask(render));render();session();window.addEventListener('pageshow',function(event){if(event.persisted)session();});
 })();
