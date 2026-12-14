@@ -1,6 +1,6 @@
-import { mountEditorView } from './components/editor-view.js?v=53';
+import { mountEditorView } from './components/editor-view.js?v=55';
 import { State } from '../core/state.js';
-import { FonoProfile } from './profile.js?v=53';
+import { FonoProfile } from './profile.js?v=55';
 export const FonoEditor = (function () {
 'use strict';
 const endpoint='https://br-lively-firefly-bdrdrh9h-editor.compute.c-8.us-east-2.aws.neon.tech';
