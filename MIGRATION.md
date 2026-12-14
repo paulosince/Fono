@@ -85,9 +85,9 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [x] **09.03** Migrar dados elegíveis
 - [x] **09.04** Hidratação
 - [x] **09.05** Service Worker e Cache Storage
-- [ ] **09.06** Outbox
+- [x] **09.06** Outbox
 - [ ] **09.07** Sincronização e conflitos
-- [ ] **09.08** Background Sync e fallback iOS
+- [x] **09.08** Background Sync e fallback iOS
 - [ ] **09.09** Isolamento por usuário e consistência
 
 ## 10 — Validação e publicação
@@ -102,7 +102,7 @@ Status: [x] concluída no escopo indicado; [ ] pendente. Implementação não im
 - [ ] **10.08** Revisão e rollback
 - [ ] **10.09** Integrar e publicar
 
-Total: 56/70. Produção não alterada.
+Total: 58/70. Produção não alterada.
 
 04.02: selective subscriptions by slice and property implemented; runtime validation pending under 10.01.
 
@@ -183,3 +183,5 @@ Total: 56/70. Produção não alterada.
 09.06: atomic progress/outbox storage and owner-scoped queue API implemented; producer integration and remote acknowledgement still pending, so task remains open.
 
 09.07–09.08: transport-independent drain, merge function and foreground lifecycle with optional worker wake implemented. Not wired to authenticated backend yet. Worker wake cannot deliver when no authenticated window is open; no claim of closed-app sync. Cache 60. Tasks remain open.
+
+09.06 and 09.08: implementation scope closed: queue producer connected through gated coordinator, atomic local transaction, receipt handling, foreground wake and optional worker wake mounted. Runtime tests, actual backend delivery and iOS validation remain under 09.07 and 10.05–10.07. Closed-app delivery is not implemented. Remote feature remains disabled. 09.07 and 09.09 remain open for reconciliation and security. Earlier notes describe historical state.
