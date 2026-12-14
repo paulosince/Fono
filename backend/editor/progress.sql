@@ -27,5 +27,20 @@ begin
 end;
 $;
 revoke all on function fono_progress.erase_progress(uuid) from public;
+create or replace function fono_progress.merge_progress(target uuid, op uuid, completed text[], latest text)
+returns boolean language plpgsql security invoker as $
+begin
+ perform pg_advisory_xact_lock(hashtextextended(target::text,0));
+ if exists(select 1 from fono_progress.erased where owner=target) then return false; end if;
+ insert into fono_progress.receipts(owner,operation) values(target,op) on conflict do nothing;
+ if not found then return true; end if;
+ insert into fono_progress.records(owner,solved,last_story,revision)
+ values(target,array(select distinct unnest(completed)),latest,1)
+ on conflict(owner) do update set solved=array(select distinct unnest(fono_progress.records.solved||excluded.solved)),
+ last_story=coalesce(excluded.last_story,fono_progress.records.last_story),revision=fono_progress.records.revision+1;
+ return true;
+end;
+$;
+revoke all on function fono_progress.merge_progress(uuid,uuid,text[],text) from public;
 revoke all on all tables in schema fono_progress from public;
 commit;
